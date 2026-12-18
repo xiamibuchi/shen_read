@@ -1,0 +1,56 @@
+(* ══════════════════════════════════════════════════════════════
+   书源规则文法（EBNF）
+   ══════════════════════════════════════════════════════════════
+   这是「父规则」：47 个 rule* 字段里的所有字符串都是它的实例。
+
+   来源：书源 JSON 由社区手工编写，**没有任何 schema 校验**。
+   因此文法的唯一权威就是旧实现的行为 —— 本文件是从
+   3,528 个书源 / 60,385 条规则中反推并逐条验证出来的。
+
+   分层自上而下 5 级，各级职责正交：
+     Rule    —— 管道组合（&& || %%）与替换（##）
+     Segment —— 求值模式（js/webjs/css/xpath/json）与链式查询
+     Chain   —— @ 分隔的原子链
+     Atom    —— 类型前缀 + 选择器 + 索引
+     Index   —— 点号式与方括号式下标
+   ══════════════════════════════════════════════════════════════ *)
+
+Rule        = Pipe ;
+Pipe        = Segment , { ( "&&" | "||" | "%%" ) , Segment } ;
+
+(* 替换段必须最后：`##` 之后的内容不再是规则，而是正则与替换文本 *)
+Segment     = Moded , [ "##" , Regex , [ "##" , Replacement , [ "##" ] ] ] ;
+
+Moded       = JsBody
+            | WebJsBody
+            | "@css:" , Chain
+            | "@xpath:" , XPathExpr
+            | "@json:" , JsonPathExpr
+            | "@@" , Chain
+            | Chain ;
+
+JsBody      = "@js:" , { any } | "<js>" , { any } , "</js>" ;
+WebJsBody   = "@webjs:" , { any } ;
+
+Chain       = Atom , { "@" , Atom } ;
+Atom        = [ TypePrefix , "." ] , Selector , [ Index ] ;
+
+TypePrefix  = "tag" | "class" | "id" | "text" | "children" ;
+
+(* 两种索引写法并存，语义不同：
+     "." / ":" = 选中；"!" = 排除
+     "." 是单个，":" 是同级多索引，"[...]" 支持多选与区间 *)
+Index       = DotIndex | BracketIndex ;
+DotIndex    = ( "." | "!" ) , Int , { ":" , Int } ;
+BracketIndex= "[" , [ "!" ] , IndexItem , { "," , IndexItem } , "]" ;
+IndexItem   = Int | [ Int ] , ":" , [ Int ] , [ ":" , Int ] ;
+
+(* 模板插值：可出现在任意位置，求值期替换 *)
+Template    = "{{" , Expr , "}}" | "@get:{" , Name , "}" | "$" , Digit , [ Digit ] ;
+Put         = "@put:{" , JsonObject , "}" ;
+
+Int         = [ "-" ] , Digit , { Digit } ;
+XPathExpr   = { any } ;          (* 以 "/" 起始，交给 JsoupXpath *)
+JsonPathExpr= { any } ;          (* 以 "$." / "$[" 起始，交给 Jayway JsonPath *)
+Regex       = { any } ;
+Replacement = { any } ;

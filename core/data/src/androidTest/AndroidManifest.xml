@@ -1,0 +1,10 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Local WebDAV fixture only; production transport still requires explicit LAN HTTP opt-in. -->
+    <application android:usesCleartextTraffic="true">
+        <service
+            android:name="io.shenread.core.data.localbook.BlockingCoverDecodeService"
+            android:exported="false"
+            android:process=":cover_test_decoder" />
+    </application>
+</manifest>

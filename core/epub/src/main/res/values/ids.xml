@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="epub_edit" type="id" />
+    <item name="epub_lookup" type="id" />
+    <item name="epub_read_aloud" type="id" />
+</resources>

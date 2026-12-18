@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package shenread.lan.v1;
+
+option java_package = "io.shenread.protocol.lan.v1";
+option java_multiple_files = true;
+
+// Sent once after the event WebSocket is established. A missing cursor requests
+// the same initial snapshot/reset behavior as the current event endpoint.
+message EventSubscription {
+  optional string cursor = 1;
+  repeated string topics = 2;
+  optional string book_id = 3;
+}
+
+// Notifications contain change flags, not book content or source rules.
+message EventChange {
+  string topic = 1;
+  repeated string book_ids = 2;
+}
+
+message EventBatch {
+  string cursor = 1;
+  bool reset = 2;
+  repeated EventChange changes = 3;
+}

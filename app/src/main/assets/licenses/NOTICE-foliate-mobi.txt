@@ -1,0 +1,13 @@
+This application includes the MOBI/KF8 parser mobi.js from readest/foliate-js,
+originally developed by John Factotum for foliate-js, under the MIT License.
+The parser is included unmodified. The license is in foliate-mobi-MIT.txt
+and alongside the bundled source in mobi/vendor/LICENSE.
+
+Source: https://github.com/readest/foliate-js/blob/b34a0aa63163d19cd13e2ecd19b678394c32fee5/mobi.js
+Commit: b34a0aa63163d19cd13e2ecd19b678394c32fee5
+Shipped submodule of Readest v0.12.20 (2026-11-05).
+SHA-256: 6e0f26666ea81b0bd3291276750ea430215091ff8e64b095df35d6605339a9da
+
+The surrounding conversion, resource limits, EPUB packaging and Android
+lifecycle adapter are independently implemented by this application.
+No Readest application code, UI, or AGPL-licensed application assets are included.

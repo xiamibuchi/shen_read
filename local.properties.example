@@ -1,0 +1,14 @@
+# 复制为 local.properties 并填写。
+# local.properties 已在 .gitignore 中排除，绝不要提交真实口令。
+
+# Android SDK 路径
+sdk.dir=C\:\android-sdk
+
+# ────────────────────────────────────────────────────────────
+# Release 签名（生成方式见 docs/SIGNING.md）
+# 缺失时 release 构建仍会成功，但产出未签名 APK，无法安装
+# ────────────────────────────────────────────────────────────
+RELEASE_STORE_FILE=shenread-release.jks
+RELEASE_STORE_PASSWORD=改成你的口令
+RELEASE_KEY_ALIAS=shenread
+RELEASE_KEY_PASSWORD=改成你的口令

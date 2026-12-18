@@ -1,0 +1,45 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { JSDOM } from 'jsdom';
+import { build } from 'esbuild';
+import React, { act } from 'react';
+const bundle = await build({ entryPoints: ['src/EpubFrame.tsx'], absWorkingDir: process.cwd(), bundle: true, write: false,
+  platform:'node', format:'cjs', external:['react','react/jsx-runtime'], plugins:[{name:'manifest',setup(build){
+    build.onResolve({filter:/^\.\/api$/},()=>({path:'api',namespace:'fixture'}));
+    build.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:`export const api = async () => ({bookId:'book',revision:'v',resources:[{href:'one.xhtml',mediaType:'application/xhtml+xml'}],readingOrder:[]}); export const apiBytes=async()=>({});export const messageOf=e=>e.message;`}));
+  }}] });
+const module={exports:{}};new Function('require','module','exports',bundle.outputFiles[0].text)(createRequire(import.meta.url),module,module.exports);
+test('only the current opaque EPUB frame can resize or locate the browser page',async()=>{
+  const dom=new JSDOM('<div class="reader-topbar"></div><div id="root"></div><div class="reader-footer"></div>',{url:'http://preview.local/',pretendToBeVisual:true});
+  globalThis.window=dom.window;globalThis.document=dom.window.document;globalThis.location=dom.window.location;globalThis.Element=dom.window.Element;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+  globalThis.getComputedStyle=dom.window.getComputedStyle.bind(dom.window);
+  window.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}});
+  globalThis.requestAnimationFrame=dom.window.requestAnimationFrame.bind(dom.window);globalThis.cancelAnimationFrame=dom.window.cancelAnimationFrame.bind(dom.window);
+  document.querySelector('.reader-topbar').getBoundingClientRect=()=>({bottom:72});document.querySelector('.reader-footer').getBoundingClientRect=()=>({top:700});
+  let target;window.scrollTo=(_x,y)=>{target=y};
+  const {createRoot}=await import('react-dom/client');const root=createRoot(document.getElementById('root'));
+  const props={chapter:{book:{id:'book'},index:0,revision:'v',epubHref:'one.xhtml',text:'正文',windowStart:0},offset:0,preferences:{mode:'scroll',fontSize:20,margin:1,lineHeight:1.8,theme:'system',font:'publication'},onChoose(){},onSelection(){},onLink(){},onBoundary(){},onError(){},onRendered(){}};
+  await act(async()=>root.render(React.createElement(module.exports.EpubFrame,props)));
+  const frame=document.querySelector('iframe');frame.getBoundingClientRect=()=>({top:72});const token=frame.getAttribute('src').split('#')[1];
+  const message=(data,origin='null',source=frame.contentWindow)=>window.dispatchEvent(new dom.window.MessageEvent('message',{source,origin,data:{token,...data}}));
+  await act(async()=>message({type:'shenread-layout',height:1234},'http://unexpected.local'));
+  assert.notEqual(frame.style.height,'1234px');
+  await act(async()=>message({type:'shenread-layout',height:1234,token:'old-frame'}));assert.notEqual(frame.style.height,'1234px');
+  await act(async()=>message({type:'shenread-layout',height:1234}));assert.equal(frame.style.height,'1234px');
+  await act(async()=>message({type:'shenread-layout',height:Infinity}));assert.equal(frame.style.height,'1234px');
+  await act(async()=>message({type:'shenread-note-state',open:true}));assert.equal(frame.getAttribute('data-note-open'),'true');
+  await act(async()=>message({type:'shenread-note-state',open:false}));assert.equal(frame.hasAttribute('data-note-open'),false);
+  await act(async()=>{message({type:'shenread-scroll-to',y:200});await new Promise(r=>setTimeout(r,60))});assert.equal(target,200);
+  const sent=[]; frame.contentWindow.postMessage=data=>sent.push(data);
+  document.documentElement.style.setProperty('--background','#202A25');
+  document.documentElement.style.setProperty('--on-background','#E1E7D9');
+  await act(async()=>root.render(React.createElement(module.exports.EpubFrame,{...props,preferences:{...props.preferences,theme:'dark'}})));
+  await act(async()=>new Promise(r=>setTimeout(r,40)));
+  const appearance=sent.findLast(data=>data.type==='shenread-preferences');
+  assert.equal(appearance.preferences.colors.background,'#202A25');
+  assert.equal(appearance.preferences.colors.text,'#E1E7D9');
+  assert.equal(appearance.preferences.colors.dark,true);
+  assert.equal(frame.getAttribute('sandbox'),'allow-scripts');
+  await act(async()=>root.unmount());dom.window.close();
+});

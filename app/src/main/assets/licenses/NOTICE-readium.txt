@@ -1,0 +1,4 @@
+Readium Kotlin Toolkit 3.4.0
+https://github.com/readium/kotlin-toolkit/tree/3.4.0
+BSD 3-Clause. Used without source modifications through the core:epub adapter.
+The original copyright and license are included in readium-3.4.0-BSD-3-Clause.txt.

@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <service
+            android:name="io.shenread.core.data.localbook.CoverDecodeService"
+            android:exported="false"
+            android:process=":cover_decoder" />
+    </application>
+</manifest>

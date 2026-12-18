@@ -1,0 +1,7 @@
+ZoomImage 1.7.0
+https://github.com/panpf/zoomimage/tree/1.7.0
+Copyright (C) 2024 panpf <panpfpanpf@outlook.com>
+Coil integration also credits Copyright 2023 Coil Contributors.
+Licensed under the Apache License, Version 2.0.
+The original license is included in zoomimage-1.7.0-Apache-2.0.txt.
+This application uses the released library through its own LocalPageSurface adapter.

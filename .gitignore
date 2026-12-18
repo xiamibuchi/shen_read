@@ -1,0 +1,96 @@
+# ────────────────────────────────────────────────────────────
+# 构建产物
+# ────────────────────────────────────────────────────────────
+build/
+*/build/
+**/build/
+/core/*/bin/
+/build-logic/*/bin/
+.gradle/
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+# third_party 是本地 Maven 仓库（Rhino 基座的 fork），必须随源码入库
+!third_party/**/*.jar
+
+# ────────────────────────────────────────────────────────────
+# 本地配置与密钥（绝不能入库）
+# ────────────────────────────────────────────────────────────
+local.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+keystore.properties
+secrets.properties
+.env
+
+# ────────────────────────────────────────────────────────────
+# 书源语料（21 MB，可从来源重新获取，见 .corpus/corpus-report.md）
+# ────────────────────────────────────────────────────────────
+.corpus/
+
+# ────────────────────────────────────────────────────────────
+# IDE
+# ────────────────────────────────────────────────────────────
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.metadata/
+.settings/
+.classpath
+.project
+*.swp
+*~
+
+# ────────────────────────────────────────────────────────────
+# 系统文件
+# ────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ────────────────────────────────────────────────────────────
+# 运行期产物
+# ────────────────────────────────────────────────────────────
+*.log
+# 本地临时文件、诊断产物和工具缓存（含 Maestro CLI）
+/tmp/
+/node_modules/
+# 设备验收、性能诊断生成的截图和原始数据；说明文档与测试夹具继续管理。
+/docs/testing/*-20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]/
+/docs/testing/epub-drag-*-20[0-9][0-9]-[0-9][0-9]-[0-9][0-9].json
+/docs/validation/
+/docs/design/ui-v1/android/
+/docs/design/ui-v1/screenshots/
+/docs/research/**/*.png
+/docs/research/**/*.jpg
+/docs/research/**/*.jpeg
+/docs/research/**/*.webp
+/docs/research/epub-single-navigator-inertia-2026-11-12/
+# 临时 GitHub API 查询结果与分支对比转储（研究用，不入库）
+/github-result-*.json
+/branch-*.json
+/tls-*.json
+/inst_user_settings.tmp
+*.hprof
+hs_err_pid*
+replay_pid*
+__pycache__/
+*.pyc
+
+# 本地词典维护语料独立备份；代码、格式和维护决策继续随仓库管理。
+dictionaries/data/
+
+# 个人本地备份快照（书源等），不入库。
+backup/

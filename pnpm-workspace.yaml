@@ -1,0 +1,10 @@
+packages:
+  - web
+  - core/editor/web
+  - core/data/web-console
+
+minimumReleaseAgeExclude:
+  - vite@8.4.2
+
+allowBuilds:
+  esbuild: true

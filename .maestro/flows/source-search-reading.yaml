@@ -1,0 +1,30 @@
+appId: ${APP_ID}
+---
+- tapOn: "更多操作"
+- tapOn: "搜索网络图书"
+- tapOn: "书名、作者或书籍网址"
+- inputText: ${BOOK_TITLE}
+- hideKeyboard
+- tapOn:
+    text: "搜索"
+    index: 1
+- extendedWaitUntil:
+    visible: "查看详情"
+    timeout: 30000
+- assertVisible: ${BOOK_TITLE}
+- tapOn:
+    text: ${BOOK_TITLE}
+    index: 1
+- extendedWaitUntil:
+    visible: "书籍详情"
+    timeout: 30000
+- assertVisible: "固定作者"
+- assertVisible: "固定简介：用于书源兼容验收。"
+- tapOn: "开始阅读"
+- extendedWaitUntil:
+    visible: ".*[0-9]+/[0-9]+ · [0-9]+/[0-9]+.*"
+    timeout: 30000
+- assertVisible: ".*第一章 固定章节.*"
+- back
+- back
+- back

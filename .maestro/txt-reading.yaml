@@ -1,0 +1,81 @@
+appId: ${APP_ID}
+name: TXT 导入、书架阅读、翻页与进程重启续读
+---
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "导入本地图书"
+    timeout: 30000
+- tapOn:
+    text: "导入本地图书"
+    index: 0
+- tapOn: "选择文件"
+# Android 系统文件选择器；兼容中文、英文系统。
+- tapOn:
+    id: 'com\.(android|google\.android)\.documentsui:id/option_menu_search'
+- inputText: ${FIXTURE_FILE}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: "android:id/title"
+      text: ${FIXTURE_FILE}
+    timeout: 15000
+- tapOn:
+    id: "android:id/title"
+    text: ${FIXTURE_FILE}
+- extendedWaitUntil:
+    visible: "文本编码与预览|${BOOK_TITLE}"
+    timeout: 30000
+# UTF-8 可以直接导入；需要人工确认编码时才会出现预览。
+- runFlow:
+    when:
+      visible: "文本编码与预览"
+    commands:
+      - assertVisible: ${FIXTURE_FILE}
+      - tapOn: "确认"
+- extendedWaitUntil:
+    visible: ${BOOK_TITLE}
+    timeout: 30000
+- tapOn:
+    text: ${BOOK_TITLE}
+    index: 0
+- extendedWaitUntil:
+    visible: ".*[0-9]+/[0-9]+ · [0-9]+/[0-9]+.*"
+    timeout: 30000
+- copyTextFrom: ".*[0-9]+/[0-9]+ · [0-9]+/[0-9]+.*"
+- evalScript: ${output.initialProgress = maestro.copiedText}
+- repeat:
+    times: 3
+    commands:
+      - tapOn:
+          point: "90%,50%"
+      - waitForAnimationToEnd
+- copyTextFrom: ".*[0-9]+/[0-9]+ · [0-9]+/[0-9]+.*"
+- evalScript: ${output.turnedProgress = maestro.copiedText}
+- assertTrue:
+    condition: ${output.turnedProgress !== output.initialProgress}
+    label: 翻页必须改变阅读进度
+- assertTrue:
+    condition: ${Number(output.turnedProgress.match(/([0-9]+)\/[0-9]+[^0-9]*$/)[1]) > Number(output.initialProgress.match(/([0-9]+)\/[0-9]+[^0-9]*$/)[1])}
+    label: 翻页后的页码必须大于初始页码
+- back
+- extendedWaitUntil:
+    visible: ${BOOK_TITLE}
+    timeout: 15000
+# 先正常退出阅读保存，再杀进程重启，避免只验证内存中的页面。
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: ${BOOK_TITLE}
+    timeout: 30000
+- tapOn:
+    text: ${BOOK_TITLE}
+    index: 0
+- extendedWaitUntil:
+    visible: ".*[0-9]+/[0-9]+ · [0-9]+/[0-9]+.*"
+    timeout: 30000
+- copyTextFrom: ".*[0-9]+/[0-9]+ · [0-9]+/[0-9]+.*"
+- assertTrue:
+    condition: ${maestro.copiedText === output.turnedProgress}
+    label: 重启应用后必须恢复到翻页后的同一阅读位置
+- back

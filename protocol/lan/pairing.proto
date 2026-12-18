@@ -1,0 +1,70 @@
+syntax = "proto3";
+
+package shenread.lan.v1;
+
+option java_package = "io.shenread.protocol.lan.v1";
+option java_multiple_files = true;
+
+message PairingRequest {
+  string code = 1;
+  string name = 2;
+  optional string device_id = 3;
+  optional string platform = 4;
+}
+
+message PairingTicket {
+  string id = 1;
+  string proof = 2;
+}
+
+// The credential is returned in the existing cookie, not in this message.
+message PairingResult {
+  string status = 1;
+}
+
+message ReciprocalGrant {
+  string id = 1;
+  string name = 2;
+  string endpoint = 3;
+  string token = 4;
+  string peer_id = 5;
+}
+
+message RemoteDevice {
+  string id = 1;
+  string name = 2;
+  string endpoint = 3;
+  string connection = 4;
+  optional int64 last_connected_at = 5;
+  string message = 6;
+}
+
+message RestoreRequest {
+  bool resume = 1;
+}
+
+message RestoreResponse {
+  bool restored = 1;
+}
+
+message ErrorResponse {
+  string error = 1;
+  optional string code = 2;
+}
+
+message DeviceInfo {
+  string app = 1;
+  string id = 2;
+  string name = 3;
+  int32 protocol = 4;
+  string platform = 5;
+  // The host only approves new devices when this is false; otherwise the caller sends the pairing password.
+  optional bool pairing_password = 6;
+}
+
+message LibrarySession {
+  string device = 1;
+  string host = 2;
+  string host_id = 3;
+  string id = 4;
+}

@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+package shenread.lan.v1;
+
+option java_package = "io.shenread.protocol.lan.v1";
+option java_multiple_files = true;
+
+message LibraryGroup {
+  int64 id = 1;
+  string name = 2;
+}
+
+message LibraryGroupList {
+  repeated LibraryGroup items = 1;
+}
+
+message CreateLibraryGroupRequest {
+  string name = 1;
+}
+
+message LibraryBook {
+  string id = 1;
+  string name = 2;
+  string author = 3;
+  string origin = 4;
+  int64 group_id = 5;
+  string version = 6;
+  bool readable = 7;
+  optional string progress = 8;
+  bool cover = 9;
+  string cache_summary = 10;
+  optional int64 last_read_at = 11;
+}
+
+message LibraryBookPage {
+  repeated LibraryBook items = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+  string snapshot_version = 5;
+  bool unchanged = 6;
+}
+
+message UpdateLibraryBookRequest {
+  string id = 1;
+  string version = 2;
+  string name = 3;
+  string author = 4;
+  int64 group_id = 5;
+}
+
+message RemoveLibraryBooksRequest {
+  repeated string ids = 1;
+}
+
+message GroupLibraryBooksRequest {
+  map<string, string> books = 1;
+  int64 group_id = 2;
+}
+
+message OperationResult {
+  bool updated = 1;
+  bool removed = 2;
+  bool saved = 3;
+}
+
+message CoverPreview {
+  string token = 1;
+  int32 width = 2;
+  int32 height = 3;
+}
+
+message CoverCommitRequest {
+  string id = 1;
+  string version = 2;
+  optional string token = 3;
+  bool reset = 4;
+}

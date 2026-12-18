@@ -1,0 +1,70 @@
+syntax = "proto3";
+
+package shenread.lan.v1;
+
+option java_package = "io.shenread.protocol.lan.v1";
+option java_multiple_files = true;
+
+message DeviceView {
+  string id = 1;
+  string name = 2;
+  optional string device_id = 3;
+  string platform = 4;
+  int64 paired_at = 5;
+  optional int64 last_connected_at = 6;
+  string connection = 7;
+}
+message DeviceList { repeated DeviceView items = 1; }
+message DeviceIdRequest { string id = 1; }
+message DeviceRenameRequest { string id = 1; string name = 2; }
+message ConfirmRequest { bool confirm = 1; }
+message DeviceOperationResult { bool updated = 1; bool revoked = 2; bool disconnected = 3; }
+
+message CapabilityLimits {
+  int64 chunk_bytes = 1;
+  int64 transfer_bytes = 2;
+  int64 staging_bytes = 3;
+  int32 page_size = 4;
+  int32 batch_items = 5;
+}
+message Capabilities {
+  int32 protocol = 1;
+  string transport = 2;
+  repeated string reading_formats = 3;
+  bool epub_resources = 4;
+  bool management = 5;
+  bool transfers = 6;
+  bool progress = 7;
+  bool events = 8;
+  CapabilityLimits limits = 9;
+}
+
+message CatalogSources { repeated string values = 1; }
+message CatalogStartRequest {
+  string keyword = 1;
+  CatalogSources source_urls = 2;
+  optional int64 timeout_seconds = 3;
+}
+message CatalogTaskId { string id = 1; }
+message CatalogSelection { string task_id = 1; string hit_id = 2; }
+message CatalogHit {
+  string id = 1;
+  string name = 2;
+  string author = 3;
+  string book_url = 4;
+  string source_url = 5;
+  string source_name = 6;
+  int32 source_type = 7;
+  optional string cover_url = 8;
+  optional string intro = 9;
+}
+message CatalogTask {
+  string id = 1;
+  string state = 2;
+  int32 completed_sources = 3;
+  int32 total_sources = 4;
+  int32 failed_sources = 5;
+  repeated CatalogHit results = 6;
+  optional string error = 7;
+}
+message CatalogReceipt { string book_id = 1; bool existing = 2; }

@@ -1,0 +1,56 @@
+name: Dictionary format
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'dictionaries/**'
+      - 'tools/licenses/**'
+      - 'tools/dictionary_pack.py'
+      - 'tools/dictionary_sources.py'
+      - 'tools/convert_cedict.py'
+      - 'tools/convert_wiktionary.py'
+      - 'tools/zdic_dictionary.py'
+      - 'tools/zdic_priority_collection.py'
+      - 'tools/audit_dictionary.py'
+      - 'tools/dictionary_stats.py'
+      - 'tools/dictionary_catalog.py'
+      - 'tools/common_reference_sources.py'
+      - 'tools/merge_common_dictionary.py'
+      - 'tools/audit_merged_dictionary.py'
+      - 'tools/verify_cedict_update.py'
+      - 'tools/tests/**'
+      - '.github/workflows/dictionary.yml'
+  pull_request:
+    paths:
+      - 'dictionaries/**'
+      - 'tools/licenses/**'
+      - 'tools/dictionary_pack.py'
+      - 'tools/dictionary_sources.py'
+      - 'tools/convert_cedict.py'
+      - 'tools/convert_wiktionary.py'
+      - 'tools/zdic_dictionary.py'
+      - 'tools/zdic_priority_collection.py'
+      - 'tools/audit_dictionary.py'
+      - 'tools/dictionary_stats.py'
+      - 'tools/dictionary_catalog.py'
+      - 'tools/common_reference_sources.py'
+      - 'tools/merge_common_dictionary.py'
+      - 'tools/audit_merged_dictionary.py'
+      - 'tools/verify_cedict_update.py'
+      - 'tools/tests/**'
+      - '.github/workflows/dictionary.yml'
+
+jobs:
+  dictionary-format:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate dictionary packages and bounded source analysis
+        run: python -m unittest discover -s tools/tests -v

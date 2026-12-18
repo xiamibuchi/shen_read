@@ -1,0 +1,11 @@
+{
+  "code": 0,
+  "data": {
+    "list": [
+      {"name": "剑来", "url": "/b/1", "author": "烽火戏诸侯", "words": 3000000},
+      {"name": "诡秘之主", "url": "/b/2", "author": "爱潜水的乌贼", "words": 4500000},
+      {"name": "临高启明", "url": "/b/3", "author": "吹牛者", "words": 800000}
+    ],
+    "total": 3
+  }
+}

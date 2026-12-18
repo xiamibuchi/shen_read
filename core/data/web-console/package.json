@@ -1,0 +1,1 @@
+{"name":"shenread-web-console","private":true,"scripts":{"build":"node build.cjs"},"dependencies":{"eruda":"3.4.3"}}

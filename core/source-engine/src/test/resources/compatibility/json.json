@@ -1,0 +1,56 @@
+[
+  {
+    "rule": "$.data.total",
+    "expected": [
+      "3"
+    ]
+  },
+  {
+    "rule": "$.data.list[*].name",
+    "expected": [
+      "剑来",
+      "诡秘之主",
+      "临高启明"
+    ]
+  },
+  {
+    "rule": "$.data.list[*].url",
+    "expected": [
+      "/b/1",
+      "/b/2",
+      "/b/3"
+    ]
+  },
+  {
+    "rule": "$.data.list[0].author",
+    "expected": [
+      "烽火戏诸侯"
+    ]
+  },
+  {
+    "rule": "$.data.list[*].name&&$.data.list[*].url",
+    "expected": [
+      "剑来",
+      "诡秘之主",
+      "临高启明",
+      "/b/1",
+      "/b/2",
+      "/b/3"
+    ]
+  },
+  {
+    "rule": "$.data.list[*].name%%$.data.list[*].url",
+    "expected": [
+      "剑来",
+      "/b/1",
+      "诡秘之主",
+      "/b/2",
+      "临高启明",
+      "/b/3"
+    ]
+  },
+  {
+    "rule": "$.data.nothing",
+    "expected": []
+  }
+]

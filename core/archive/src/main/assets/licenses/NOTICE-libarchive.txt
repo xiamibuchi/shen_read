@@ -1,0 +1,33 @@
+libarchive-android 1.1.7
+https://github.com/zhanghai/libarchive-android/tree/v1.1.7
+Copyright 2023 Google LLC. Apache License 2.0. Unmodified Maven Central AAR.
+
+Bundled libarchive 3.8.8:
+https://github.com/libarchive/libarchive/tree/7219b0134d771dc4b51bf86b4d01761b87398b1b
+Primarily BSD-2-Clause; source-specific BSD-3-Clause and other permissive notices
+are reproduced in libarchive-source-NOTICES.txt and libarchive-COPYING.txt.
+BLAKE2 portions are used under the Apache-2.0 option.
+This is libarchive's independent RAR reader, not the UnRAR implementation.
+
+Native dependency commits from the v1.1.7 submodules:
+bzip2 6a8690fc8d26c815e798c588f796eabe9d684cf0 (bzip2 license)
+https://gitlab.com/bzip2/bzip2
+liblzma d3e650e63c110e830fd5391e7f8b45df0b91d3da (0BSD)
+https://github.com/tukaani-project/xz
+LZ4 ebb370ca83af193212df4dcbadcc5d87bc0de2f0 (BSD-2-Clause)
+https://github.com/lz4/lz4
+Zstandard f8745da6ff1ad1e7bab384bd1f9d742439278e99 (BSD-3-Clause option)
+https://github.com/facebook/zstd
+Mbed TLS 068ff080b369adfac81509f9b57b2afabaf82dc5 (Apache-2.0 option)
+https://github.com/Mbed-TLS/mbedtls
+Android NDK zlib static archive (zlib license):
+https://android.googlesource.com/platform/external/zlib/
+
+Original license texts are provided alongside this notice. The Mbed TLS upstream
+LICENSE reproduces both license options; this distribution selects Apache-2.0.
+The xz build scripts/tools are not included: only its permissively licensed liblzma
+is linked. No GPL archive engine, UnRAR code, external archiver program, or DRM
+removal module is introduced by this adapter.
+
+The application-owned archive contracts, bounded I/O, metadata checks and CRC
+workaround live in core:archive. No decoder source has been copied or modified.

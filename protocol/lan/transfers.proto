@@ -1,0 +1,88 @@
+syntax = "proto3";
+
+package shenread.lan.v1;
+
+option java_package = "io.shenread.protocol.lan.v1";
+option java_multiple_files = true;
+
+// File chunks remain raw bytes; these messages describe transfer control only.
+message TransferManifest {
+  string id = 1;
+  string kind = 2;
+  string file_name = 3;
+  string title = 4;
+  int64 bytes = 5;
+  string sha256 = 6;
+  repeated string chunk_hashes = 7;
+  int32 chunk_bytes = 8;
+  int32 version = 9;
+  int32 cached_chapters = 10;
+  int32 total_chapters = 11;
+}
+
+message TransferReceiveRequest {
+  TransferManifest manifest = 1;
+}
+
+message TransferExportRequest {
+  string kind = 1;
+  optional string book_id = 2;
+  bool allow_partial = 3;
+  // Absent and explicitly empty have distinct meanings in the existing API.
+  TransferSourceUrls source_urls = 4;
+}
+
+message TransferSourceUrls {
+  repeated string values = 1;
+}
+
+message TransferCommitRequest {
+  string preview_id = 1;
+  string decision = 2;
+}
+
+message TransferPreview {
+  string id = 1;
+  string title = 2;
+  string author = 3;
+  bool existing = 4;
+  bool compatible = 5;
+  int32 added = 6;
+  int32 changed = 7;
+  int32 count = 8;
+  int32 bookmarks = 9;
+  int32 highlights = 10;
+  int32 cached_chapters = 11;
+  int32 total_chapters = 12;
+  repeated string decisions = 13;
+}
+
+message ImportReceipt {
+  optional string book_id = 1;
+  int32 added = 2;
+  int32 updated = 3;
+  optional string safety_id = 4;
+  optional string message = 5;
+}
+
+message TransferTask {
+  string id = 1;
+  string direction = 2;
+  string state = 3;
+  string kind = 4;
+  string title = 5;
+  string file_name = 6;
+  int64 bytes = 7;
+  int64 received_bytes = 8;
+  repeated int32 missing_chunks = 9;
+  int64 created_at = 10;
+  int64 updated_at = 11;
+  TransferManifest manifest = 12;
+  TransferPreview preview = 13;
+  ImportReceipt receipt = 14;
+  optional string error = 15;
+}
+
+message TransferTaskList {
+  repeated TransferTask tasks = 1;
+}

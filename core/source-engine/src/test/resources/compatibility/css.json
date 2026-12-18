@@ -1,0 +1,134 @@
+[
+  {
+    "rule": "a.title@text",
+    "expected": [
+      "剑来",
+      "诡秘之主",
+      "临高启明"
+    ]
+  },
+  {
+    "rule": "a.title@href",
+    "expected": [
+      "/book/1",
+      "/book/2",
+      "/book/3"
+    ]
+  },
+  {
+    "rule": "span.author@text",
+    "expected": [
+      "烽火戏诸侯",
+      "爱潜水的乌贼",
+      "吹牛者"
+    ]
+  },
+  {
+    "rule": ".item@text",
+    "expected": [
+      "剑来 烽火戏诸侯 大千世界，无奇不有。",
+      "诡秘之主 爱潜水的乌贼",
+      "临高启明 吹牛者"
+    ]
+  },
+  {
+    "rule": "#main@text",
+    "expected": [
+      "剑来 烽火戏诸侯 大千世界，无奇不有。 诡秘之主 爱潜水的乌贼 临高启明 吹牛者"
+    ]
+  },
+  {
+    "rule": "p.intro@ownText",
+    "expected": [
+      "大千世界，。"
+    ]
+  },
+  {
+    "rule": "p.intro@html",
+    "expected": [
+      "<p class=\"intro\">大千世界，<b>无奇不有</b>。</p>"
+    ]
+  },
+  {
+    "rule": "div.list@all",
+    "expected": [
+      "<div id=\"main\" class=\"list\">\n <div class=\"item\" data-id=\"1\">\n  <a class=\"title\" href=\"/book/1\">剑来</a> <span class=\"author\">烽火戏诸侯</span>\n  <p class=\"intro\">大千世界，<b>无奇不有</b>。</p>\n </div>\n <div class=\"item\" data-id=\"2\">\n  <a class=\"title\" href=\"/book/2\">诡秘之主</a> <span class=\"author\">爱潜水的乌贼</span>\n </div>\n <div class=\"item\" data-id=\"3\">\n  <a class=\"title\" href=\"/book/3\">临高启明</a> <span class=\"author\">吹牛者</span>\n </div>\n</div>"
+    ]
+  },
+  {
+    "rule": "div.item@a.title@text",
+    "expected": [
+      "剑来",
+      "诡秘之主",
+      "临高启明"
+    ]
+  },
+  {
+    "rule": "div.item@a.title@href",
+    "expected": [
+      "/book/1",
+      "/book/2",
+      "/book/3"
+    ]
+  },
+  {
+    "rule": "div.list@div.item@span.author@text",
+    "expected": [
+      "烽火戏诸侯",
+      "爱潜水的乌贼",
+      "吹牛者"
+    ]
+  },
+  {
+    "rule": "a[href*=\"/book/\"]@text",
+    "expected": [
+      "剑来",
+      "诡秘之主",
+      "临高启明"
+    ]
+  },
+  {
+    "rule": "div[data-id=\"2\"]@a.title@text",
+    "expected": [
+      "诡秘之主"
+    ]
+  },
+  {
+    "rule": "span.author@text&&a.title@text",
+    "expected": [
+      "烽火戏诸侯",
+      "爱潜水的乌贼",
+      "吹牛者",
+      "剑来",
+      "诡秘之主",
+      "临高启明"
+    ]
+  },
+  {
+    "rule": "span.none@text||span.author@text",
+    "expected": [
+      "烽火戏诸侯",
+      "爱潜水的乌贼",
+      "吹牛者"
+    ]
+  },
+  {
+    "rule": "a.title@href&&a.title@text",
+    "expected": [
+      "/book/1",
+      "/book/2",
+      "/book/3",
+      "剑来",
+      "诡秘之主",
+      "临高启明"
+    ]
+  },
+  {
+    "rule": "div.nothing@text",
+    "expected": []
+  },
+  {
+    "rule": "span.nothing@text||div.nothing@text",
+    "expected": []
+  }
+]

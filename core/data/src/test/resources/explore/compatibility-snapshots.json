@@ -1,0 +1,601 @@
+[
+  {
+    "input": "[{\"title\":\"男生\",\"url\":\"//book.qq.com/book-cate/0-0-0-0-0-0-0-{{page}}\",\"style\":{\"layout_flexBasisPercent\":1,\"layout_flexGrow\":1}},\n{\"title\":\"玄幻\",\"url\":\"//book.qq.com/book-cate/20001-0-0-0-0-0-0-{{page}}\",\"style\":{\"layout_flexBasisPercent\":0.25,\"layout_flexGrow\":1}},\n{\"title\":\"奇幻\",\"url\":\"//book.qq.com/book-cate/20005-0-0-0-0-0-0-{{page}}\",\"style\":{\"layout_flexBasisPercent\":0.25,\"layout_flexGrow\":1}},\n{\"title\":\"武侠\",\"url\":\"//book.qq.com/book-cate/20010-0-0-0-0-0-0-{{page}}\",\"style\":{\"layout_flexBasisPercent\":0.25,\"layout_flexGrow\":1}},\n{\"title\":\"仙侠\",\"url\":\"//book.qq.com/book-cate/20014-0-0-0-0-0-0-{{page}}\",\"style\":{\"layout_flexBasisPercent\":0.25,\"layout_flexGrow\":1}},\n{\"title\":\"都市\",\"url\":\"//book.qq.com/book-cate/20019-0-0-0-0-0-0-{{page}}\",\"style\":{\"layout_flexBasisPercent\":0.25,\"layout_flexGrow\":1}},\n{\"title\":\"现实\",\"url\":\"//book.qq.com/book-cate/20065-0-0-0-0-0-0-{{page}}\",\"style\":{\"layout_flexBasisPercent\":0.25,\"layout_flexGrow\":1}},\n{\"title\":\"历史\",\"url\":\"//book.qq.com/book-cate/20028-0-0-0-0-0-0-{{page}}\",\"style\":{\"layout_flexBasisPercent\":0.25,\"layout_flexGrow\":1}},\n{\"title\":\"军事\",\"url\":\"//book.qq.com/book-cate/20032-0-0-0-0-0-0-{{page}}\",\"style\":{\"layout_flexBasisPercent\":0.25,\"layout_flexGrow\":1}},\n{\"title\":\"游戏\",\"url\":\"//book.qq.com/book-cate/20050-0-0-0-0-0-0-{{page}}\",\"style\":{\"layout_flexBasisPercent\":0.25,\"layout_flexGrow\":1}},\n{\"title\":\"体育\",\"url\":\"//book.qq.com/book-cate/20054-0-0-0-0-0-0-{{page}}\",\"style\":{\"layout_flexBasisPercent\":0.25,\"layout_flexGrow\":1}},\n{\"title\":\"科幻\",\"url\":\"//book.qq.com/book-cate/20042-0-0-0-0-0-0-{{page}}\",\"style\":{\"layout_flexBasisPercent\":0.25,\"layout_flexGrow\":1}},\n{\"title\":\"悬疑\",\"url\":\"//book.qq.com/book-cate/20037-0-0-0-0-0-0-{{page}}\",\"style\":{\"layout_flexBasisPercent\":0.25,\"layout_flexGrow\":1}},\n{\"title\":\"轻小说\",\"url\":\"//book.qq.com/book-cate/20059-0-0-0-0-0-0-{{page}}\",\"style\":{\"layout_flexBasisPercent\":0.30}},\n{\"title\":\"诸天无限\",\"url\":\"//book.qq.com/book-cate/20109-0-0-0-0-0-0-{{page}}\",\"style\":{\"layout_flexBasisPercent\":0.29}},\n\n\n{\"title\":\"女生\",\"url\":\"//book.qq.com/book-cate/0-0-0-0-0-0-0-{{page}}\",\"style\":{\"layout_flexBasisPercent\":1,\"layout_flexGrow\":1}},\n{\"title\":\"古言\",\"url\":\"//book.qq.com/book-cate/30013-0-0-0-0-0-0-{{page}}\",\"style\":{\"layout_flexBasisPercent\":0.25,\"layout_flexGrow\":1}},\n{\"title\":\"现言\",\"url\":\"//book.qq.com/book-cate/30020-0-0-0-0-0-0-{{page}}\",\"style\":{\"layout_flexBasisPercent\":0.25,\"layout_flexGrow\":1}},\n{\"title\":\"幻情\",\"url\":\"//book.qq.com/book-cate/30001-0-0-0-0-0-0-{{page}}\",\"style\":{\"layout_flexBasisPercent\":0.25,\"layout_flexGrow\":1}},\n{\"title\":\"仙侠\",\"url\":\"//book.qq.com/book-cate/30008-0-0-0-0-0-0-{{page}}\",\"style\":{\"layout_flexBasisPercent\":0.25,\"layout_flexGrow\":1}},\n{\"title\":\"青春\",\"url\":\"//book.qq.com/book-cate/30031-0-0-0-0-0-0-{{page}}\",\"style\":{\"layout_flexBasisPercent\":0.25,\"layout_flexGrow\":1}},\n{\"title\":\"游戏\",\"url\":\"//book.qq.com/book-cate/30050-0-0-0-0-0-0-{{page}}\",\"style\":{\"layout_flexBasisPercent\":0.25,\"layout_flexGrow\":1}},\n{\"title\":\"科幻\",\"url\":\"//book.qq.com/book-cate/30042-0-0-0-0-0-0-{{page}}\",\"style\":{\"layout_flexBasisPercent\":0.25,\"layout_flexGrow\":1}},\n{\"title\":\"悬疑\",\"url\":\"//book.qq.com/book-cate/30036-0-0-0-0-0-0-{{page}}\",\"style\":{\"layout_flexBasisPercent\":0.25,\"layout_flexGrow\":1}},\n{\"title\":\"轻小说\",\"url\":\"//book.qq.com/book-cate/30055-0-0-0-0-0-0-{{page}}\",\"style\":{\"layout_flexBasisPercent\":0.25,\"layout_flexGrow\":1}},\n{\"title\":\"短篇\",\"url\":\"//book.qq.com/book-cate/30083-0-0-0-0-0-0-{{page}}\",\"style\":{\"layout_flexBasisPercent\":0.30}},\n{\"title\":\"现实\",\"url\":\"//book.qq.com/book-cate/30120-0-0-0-0-0-0-{{page}}\",\"style\":{\"layout_flexBasisPercent\":0.29}}\n]",
+    "expected": [
+      {
+        "title": "男生",
+        "url": "//book.qq.com/book-cate/0-0-0-0-0-0-0-{{page}}",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 1.0,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "玄幻",
+        "url": "//book.qq.com/book-cate/20001-0-0-0-0-0-0-{{page}}",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.25,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "奇幻",
+        "url": "//book.qq.com/book-cate/20005-0-0-0-0-0-0-{{page}}",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.25,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "武侠",
+        "url": "//book.qq.com/book-cate/20010-0-0-0-0-0-0-{{page}}",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.25,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "仙侠",
+        "url": "//book.qq.com/book-cate/20014-0-0-0-0-0-0-{{page}}",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.25,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "都市",
+        "url": "//book.qq.com/book-cate/20019-0-0-0-0-0-0-{{page}}",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.25,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "现实",
+        "url": "//book.qq.com/book-cate/20065-0-0-0-0-0-0-{{page}}",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.25,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "历史",
+        "url": "//book.qq.com/book-cate/20028-0-0-0-0-0-0-{{page}}",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.25,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "军事",
+        "url": "//book.qq.com/book-cate/20032-0-0-0-0-0-0-{{page}}",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.25,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "游戏",
+        "url": "//book.qq.com/book-cate/20050-0-0-0-0-0-0-{{page}}",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.25,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "体育",
+        "url": "//book.qq.com/book-cate/20054-0-0-0-0-0-0-{{page}}",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.25,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "科幻",
+        "url": "//book.qq.com/book-cate/20042-0-0-0-0-0-0-{{page}}",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.25,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "悬疑",
+        "url": "//book.qq.com/book-cate/20037-0-0-0-0-0-0-{{page}}",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.25,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "轻小说",
+        "url": "//book.qq.com/book-cate/20059-0-0-0-0-0-0-{{page}}",
+        "type": "url",
+        "style": {
+          "flexGrow": 0.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.3,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "诸天无限",
+        "url": "//book.qq.com/book-cate/20109-0-0-0-0-0-0-{{page}}",
+        "type": "url",
+        "style": {
+          "flexGrow": 0.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.29,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "女生",
+        "url": "//book.qq.com/book-cate/0-0-0-0-0-0-0-{{page}}",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 1.0,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "古言",
+        "url": "//book.qq.com/book-cate/30013-0-0-0-0-0-0-{{page}}",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.25,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "现言",
+        "url": "//book.qq.com/book-cate/30020-0-0-0-0-0-0-{{page}}",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.25,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "幻情",
+        "url": "//book.qq.com/book-cate/30001-0-0-0-0-0-0-{{page}}",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.25,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "仙侠",
+        "url": "//book.qq.com/book-cate/30008-0-0-0-0-0-0-{{page}}",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.25,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "青春",
+        "url": "//book.qq.com/book-cate/30031-0-0-0-0-0-0-{{page}}",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.25,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "游戏",
+        "url": "//book.qq.com/book-cate/30050-0-0-0-0-0-0-{{page}}",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.25,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "科幻",
+        "url": "//book.qq.com/book-cate/30042-0-0-0-0-0-0-{{page}}",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.25,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "悬疑",
+        "url": "//book.qq.com/book-cate/30036-0-0-0-0-0-0-{{page}}",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.25,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "轻小说",
+        "url": "//book.qq.com/book-cate/30055-0-0-0-0-0-0-{{page}}",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.25,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "短篇",
+        "url": "//book.qq.com/book-cate/30083-0-0-0-0-0-0-{{page}}",
+        "type": "url",
+        "style": {
+          "flexGrow": 0.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.3,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "现实",
+        "url": "//book.qq.com/book-cate/30120-0-0-0-0-0-0-{{page}}",
+        "type": "url",
+        "style": {
+          "flexGrow": 0.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.29,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      }
+    ]
+  },
+  {
+    "input": "[{\"title\":\"玄幻小说\",\"url\":\"/sort/1_{{page}}/\",\"style\":{\"layout_flexGrow\":1,\"layout_flexBasisPercent\":0.25}},{\"title\":\"修真小说\",\"url\":\"/sort/2_{{page}}/\",\"style\":{\"layout_flexGrow\":1,\"layout_flexBasisPercent\":0.25}},{\"title\":\"都市小说\",\"url\":\"/sort/3_{{page}}/\",\"style\":{\"layout_flexGrow\":1,\"layout_flexBasisPercent\":0.25}},{\"title\":\"穿越小说\",\"url\":\"/sort/4_{{page}}/\",\"style\":{\"layout_flexGrow\":1,\"layout_flexBasisPercent\":0.25}},{\"title\":\"网游小说\",\"url\":\"/sort/5_{{page}}/\",\"style\":{\"layout_flexGrow\":1,\"layout_flexBasisPercent\":0.25}},{\"title\":\"科幻小说\",\"url\":\"/sort/6_{{page}}/\",\"style\":{\"layout_flexGrow\":1,\"layout_flexBasisPercent\":0.25}}]",
+    "expected": [
+      {
+        "title": "玄幻小说",
+        "url": "/sort/1_{{page}}/",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.25,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "修真小说",
+        "url": "/sort/2_{{page}}/",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.25,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "都市小说",
+        "url": "/sort/3_{{page}}/",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.25,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "穿越小说",
+        "url": "/sort/4_{{page}}/",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.25,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "网游小说",
+        "url": "/sort/5_{{page}}/",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.25,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      },
+      {
+        "title": "科幻小说",
+        "url": "/sort/6_{{page}}/",
+        "type": "url",
+        "style": {
+          "flexGrow": 1.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": 0.25,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        },
+        "chars": []
+      }
+    ]
+  },
+  {
+    "input": "玄幻::/a&&都市::/b\n榜单::/rank",
+    "expected": [
+      {
+        "title": "玄幻",
+        "url": "/a",
+        "type": "url",
+        "chars": [],
+        "style": {
+          "flexGrow": 0.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": -1.0,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        }
+      },
+      {
+        "title": "都市",
+        "url": "/b",
+        "type": "url",
+        "chars": [],
+        "style": {
+          "flexGrow": 0.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": -1.0,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        }
+      },
+      {
+        "title": "榜单",
+        "url": "/rank",
+        "type": "url",
+        "chars": [],
+        "style": {
+          "flexGrow": 0.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": -1.0,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        }
+      }
+    ]
+  },
+  {
+    "input": "[{\"title\":\"标题\"},{\"title\":\"输入\",\"type\":\"text\",\"action\":\"infoMap.save()\"},\n                {\"title\":\"选择\",\"type\":\"select\",\"chars\":[\"一\",\"二\"],\"default\":\"二\"},\n                {\"title\":\"开关\",\"type\":\"toggle\",\"chars\":[\"是\",\"否\"]},\n                {\"title\":\"刷新\",\"type\":\"button\",\"viewName\":\"'刷新'\",\"action\":\"java.refreshExplore()\"}]",
+    "expected": [
+      {
+        "title": "标题",
+        "type": "url",
+        "chars": [],
+        "style": {
+          "flexGrow": 0.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": -1.0,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        }
+      },
+      {
+        "title": "输入",
+        "type": "text",
+        "action": "infoMap.save()",
+        "chars": [],
+        "style": {
+          "flexGrow": 0.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": -1.0,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        }
+      },
+      {
+        "title": "选择",
+        "type": "select",
+        "chars": [
+          "一",
+          "二"
+        ],
+        "default": "二",
+        "style": {
+          "flexGrow": 0.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": -1.0,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        }
+      },
+      {
+        "title": "开关",
+        "type": "toggle",
+        "chars": [
+          "是",
+          "否"
+        ],
+        "style": {
+          "flexGrow": 0.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": -1.0,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        }
+      },
+      {
+        "title": "刷新",
+        "type": "button",
+        "action": "java.refreshExplore()",
+        "viewName": "'刷新'",
+        "chars": [],
+        "style": {
+          "flexGrow": 0.0,
+          "flexShrink": 1.0,
+          "flexBasisPercent": -1.0,
+          "wrapBefore": false,
+          "alignSelf": "auto",
+          "justifySelf": "auto"
+        }
+      }
+    ]
+  }
+]

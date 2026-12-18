@@ -1,0 +1,6 @@
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <files-path name="downloads" path="downloads/" />
+    <cache-path name="source_qr" path="source-qr/" />
+    <cache-path name="reader_images" path="reader-images/" />
+    <cache-path name="subscription_rules" path="subscription-share/" />
+</paths>

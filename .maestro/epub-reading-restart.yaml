@@ -1,0 +1,71 @@
+appId: ${APP_ID}
+name: EPUB actual paging and process restart
+---
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "导入本地图书"
+    timeout: 30000
+- tapOn:
+    text: "导入本地图书"
+    index: 0
+- tapOn: "选择文件"
+- tapOn:
+    id: 'com\.(android|google\.android)\.documentsui:id/option_menu_search'
+- inputText: ${FIXTURE_FILE}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: "android:id/title"
+      text: ${FIXTURE_FILE}
+    timeout: 15000
+- tapOn:
+    id: "android:id/title"
+    text: ${FIXTURE_FILE}
+- extendedWaitUntil:
+    visible: ${BOOK_TITLE}
+    timeout: 30000
+- tapOn:
+    text: ${BOOK_TITLE}
+    index: 0
+- extendedWaitUntil:
+    visible: '^[0-9]+%$'
+    timeout: 30000
+- copyTextFrom: '^[0-9]+%$'
+- evalScript: ${output.initialProgress = maestro.copiedText}
+- waitForAnimationToEnd
+- takeScreenshot: ${EVIDENCE_PREFIX}-initial
+- repeat:
+    times: 3
+    commands:
+      - tapOn:
+          point: ${FORWARD_POINT}
+      - waitForAnimationToEnd
+- copyTextFrom: '^[0-9]+%$'
+- evalScript: ${output.advancedProgress = maestro.copiedText}
+- takeScreenshot: ${EVIDENCE_PREFIX}-advanced
+- tapOn:
+    point: ${BACKWARD_POINT}
+- waitForAnimationToEnd
+- copyTextFrom: '^[0-9]+%$'
+- evalScript: ${output.savedProgress = maestro.copiedText}
+- takeScreenshot: ${EVIDENCE_PREFIX}-saved
+- back
+- extendedWaitUntil:
+    visible: ${BOOK_TITLE}
+    timeout: 15000
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: ${BOOK_TITLE}
+    timeout: 30000
+- tapOn:
+    text: ${BOOK_TITLE}
+    index: 0
+- extendedWaitUntil:
+    visible: '^[0-9]+%$'
+    timeout: 30000
+- copyTextFrom: '^[0-9]+%$'
+- waitForAnimationToEnd
+- takeScreenshot: ${EVIDENCE_PREFIX}-reopened
+- back

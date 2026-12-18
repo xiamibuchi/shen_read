@@ -1,0 +1,14 @@
+神羊阅读：局域网连接样板的新增依赖
+
+Ktor 3.6.1 / CIO HTTP server (JetBrains), Apache License 2.0
+https://ktor.io/
+
+JmDNS 3.6.5, Apache License 2.0
+https://jmdns.sourceforge.net/
+
+ZXing Core 3.5.3 (ZXing authors), Apache License 2.0
+https://github.com/zxing/zxing
+用于手机展示仅含公开局域网地址的二维码。
+
+Apache License 2.0 全文见 LAN-APACHE-2.0.txt。
+网页 React / React DOM 的 MIT 许可证随网页资源 third-party-notices.txt 分发。

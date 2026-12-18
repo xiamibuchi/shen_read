@@ -1,0 +1,11 @@
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      notVisible: "下一屏"
+    commands:
+      - tapOn:
+          point: "50%,50%"
+- extendedWaitUntil:
+    visible: "下一屏"
+    timeout: 15000

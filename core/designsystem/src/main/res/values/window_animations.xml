@@ -1,0 +1,14 @@
+<resources>
+    <style name="ShenRead.CoverWindowAnimations" parent="">
+        <item name="android:windowEnterAnimation">@anim/shen_cover_enter</item>
+        <item name="android:windowExitAnimation">@anim/shen_cover_exit</item>
+        <item name="android:activityOpenEnterAnimation">@anim/shen_cover_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/shen_cover_hold</item>
+        <item name="android:activityCloseEnterAnimation">@anim/shen_cover_hold</item>
+        <item name="android:activityCloseExitAnimation">@anim/shen_cover_exit</item>
+    </style>
+    <style name="ShenRead.CoverWindowEnterOnly" parent="">
+        <item name="android:windowEnterAnimation">@anim/shen_cover_enter</item>
+        <item name="android:windowExitAnimation">@null</item>
+    </style>
+</resources>

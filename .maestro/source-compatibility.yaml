@@ -1,0 +1,75 @@
+appId: ${APP_ID}
+name: 固定书源导入、CSS／XPath／JSON 搜索、目录与阅读
+---
+- extendedWaitUntil:
+    visible: "书架"
+    timeout: 30000
+- tapOn: "书架"
+- tapOn: "更多操作"
+- tapOn: "书源管理"
+- tapOn: "更多"
+- tapOn: "粘贴"
+- tapOn: "粘贴书源 JSON"
+- inputText: ${SOURCE_URL}
+- assertVisible: ${SOURCE_URL}
+- tapOn: "导入"
+- extendedWaitUntil:
+    visible: "确认导入 3 个"
+    timeout: 30000
+- tapOn: "确认导入 3 个"
+- extendedWaitUntil:
+    notVisible: "导入冲突预览"
+    timeout: 15000
+- tapOn: "搜索名称、网址、分组"
+- eraseText
+- inputText: ${SOURCE_PREFIX}
+- hideKeyboard
+- extendedWaitUntil:
+    visible: ${CSS_SOURCE}
+    timeout: 15000
+- back
+# 同一条真实 UI 链路分别验证三种搜索列表规则。
+- runFlow:
+    file: flows/source-search-reading.yaml
+    env:
+      BOOK_TITLE: ${CSS_BOOK}
+- runFlow:
+    file: flows/source-search-reading.yaml
+    env:
+      BOOK_TITLE: ${XPATH_BOOK}
+- runFlow:
+    file: flows/source-search-reading.yaml
+    env:
+      BOOK_TITLE: ${JSON_BOOK}
+# 发现分类经旧式分隔定义解码，点击后实际解析书单。
+- tapOn: "发现"
+- tapOn: "搜索发现书源"
+- tapOn: "搜索书源"
+- inputText: ${SOURCE_PREFIX}
+- hideKeyboard
+- tapOn: ${CSS_SOURCE}
+- tapOn: "固定分类"
+- extendedWaitUntil:
+    visible: ${CSS_BOOK}
+    timeout: 30000
+- back
+- tapOn: "书架"
+# 清理本轮三个书源；不触碰已有书源和阅读设置。
+- tapOn: "更多操作"
+- tapOn: "书源管理"
+- tapOn: "搜索名称、网址、分组"
+- eraseText
+- inputText: ${SOURCE_PREFIX}
+- hideKeyboard
+- tapOn: "批量管理"
+- tapOn: "全选"
+- assertVisible: "已选 3"
+- tapOn: "批量操作"
+- tapOn: "删除选中"
+- assertVisible: "删除 3 个书源"
+- tapOn: "删除"
+- extendedWaitUntil:
+    visible: "没有匹配的书源.*"
+    timeout: 15000
+- back
+- back

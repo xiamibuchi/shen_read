@@ -1,0 +1,141 @@
+[
+  {
+    "name": "empty",
+    "input": "<html><body></body></html>",
+    "listRule": ".tabs-content@.book-large.rank-book",
+    "nameRule": ".book-large.rank-book@h4@text",
+    "urlRule": ".book-large.rank-book@a.0@href",
+    "expected": []
+  },
+  {
+    "name": "unmatched",
+    "input": "<h1>站点维护中</h1>",
+    "listRule": ".tabs-content@.book-large.rank-book",
+    "nameRule": ".book-large.rank-book@h4@text",
+    "urlRule": ".book-large.rank-book@a.0@href",
+    "expected": []
+  },
+  {
+    "name": "nested",
+    "input": "<section class='tabs-content'><div class='book-large rank-book'><h4>剑来</h4><a href='/book/1'>详情</a></div><div class='book-large rank-book'><h4>诡秘之主</h4><a href='/book/2'>详情</a></div></section>",
+    "listRule": ".tabs-content@.book-large.rank-book",
+    "nameRule": ".book-large.rank-book@h4@text",
+    "urlRule": ".book-large.rank-book@a.0@href",
+    "expected": [
+      [
+        "剑来",
+        "/book/1"
+      ],
+      [
+        "诡秘之主",
+        "/book/2"
+      ]
+    ]
+  },
+  {
+    "name": "nested-empty-title",
+    "input": "<section class='tabs-content'><div class='book-large rank-book'><h4></h4><a href='/book/1'>详情</a></div><div class='book-large rank-book'><h4>诡秘之主</h4><a href='/book/2'>详情</a></div></section>",
+    "listRule": ".tabs-content@.book-large.rank-book",
+    "nameRule": ".book-large.rank-book@h4@text",
+    "urlRule": ".book-large.rank-book@a.0@href",
+    "expected": [
+      [
+        "",
+        "/book/1"
+      ],
+      [
+        "诡秘之主",
+        "/book/2"
+      ]
+    ]
+  },
+  {
+    "name": "twenty-books",
+    "input": "<ul class='xbk'><li><a class='xsm' href='/book/1'>固定图书1</a></li><li><a class='xsm' href='/book/2'>固定图书2</a></li><li><a class='xsm' href='/book/3'>固定图书3</a></li><li><a class='xsm' href='/book/4'>固定图书4</a></li><li><a class='xsm' href='/book/5'>固定图书5</a></li><li><a class='xsm' href='/book/6'>固定图书6</a></li><li><a class='xsm' href='/book/7'>固定图书7</a></li><li><a class='xsm' href='/book/8'>固定图书8</a></li><li><a class='xsm' href='/book/9'>固定图书9</a></li><li><a class='xsm' href='/book/10'>固定图书10</a></li><li><a class='xsm' href='/book/11'>固定图书11</a></li><li><a class='xsm' href='/book/12'>固定图书12</a></li><li><a class='xsm' href='/book/13'>固定图书13</a></li><li><a class='xsm' href='/book/14'>固定图书14</a></li><li><a class='xsm' href='/book/15'>固定图书15</a></li><li><a class='xsm' href='/book/16'>固定图书16</a></li><li><a class='xsm' href='/book/17'>固定图书17</a></li><li><a class='xsm' href='/book/18'>固定图书18</a></li><li><a class='xsm' href='/book/19'>固定图书19</a></li><li><a class='xsm' href='/book/20'>固定图书20</a></li></ul>",
+    "listRule": ".xbk li",
+    "nameRule": ".xsm@text",
+    "urlRule": "a@href",
+    "expected": [
+      [
+        "固定图书1",
+        "/book/1"
+      ],
+      [
+        "固定图书2",
+        "/book/2"
+      ],
+      [
+        "固定图书3",
+        "/book/3"
+      ],
+      [
+        "固定图书4",
+        "/book/4"
+      ],
+      [
+        "固定图书5",
+        "/book/5"
+      ],
+      [
+        "固定图书6",
+        "/book/6"
+      ],
+      [
+        "固定图书7",
+        "/book/7"
+      ],
+      [
+        "固定图书8",
+        "/book/8"
+      ],
+      [
+        "固定图书9",
+        "/book/9"
+      ],
+      [
+        "固定图书10",
+        "/book/10"
+      ],
+      [
+        "固定图书11",
+        "/book/11"
+      ],
+      [
+        "固定图书12",
+        "/book/12"
+      ],
+      [
+        "固定图书13",
+        "/book/13"
+      ],
+      [
+        "固定图书14",
+        "/book/14"
+      ],
+      [
+        "固定图书15",
+        "/book/15"
+      ],
+      [
+        "固定图书16",
+        "/book/16"
+      ],
+      [
+        "固定图书17",
+        "/book/17"
+      ],
+      [
+        "固定图书18",
+        "/book/18"
+      ],
+      [
+        "固定图书19",
+        "/book/19"
+      ],
+      [
+        "固定图书20",
+        "/book/20"
+      ]
+    ]
+  }
+]

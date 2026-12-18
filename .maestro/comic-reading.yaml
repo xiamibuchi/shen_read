@@ -1,0 +1,124 @@
+appId: ${APP_ID}
+name: Comic import, split-page navigation and process restart
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "导入本地图书"
+    timeout: 30000
+- tapOn:
+    text: "导入本地图书"
+    index: 0
+- tapOn: "选择文件"
+- tapOn:
+    id: "com(\\.google)?\\.android\\.documentsui:id/option_menu_search"
+- inputText: ${FIXTURE_FILE}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: "android:id/title"
+      text: ${FIXTURE_FILE}
+    timeout: 15000
+- tapOn:
+    id: "android:id/title"
+    text: ${FIXTURE_FILE}
+- extendedWaitUntil:
+    visible: ${BOOK_TITLE}
+    timeout: 30000
+- tapOn:
+    text: ${BOOK_TITLE}
+    index: 0
+- extendedWaitUntil:
+    visible: "1/7 页"
+    timeout: 30000
+- runFlow: comic-open-menu.yaml
+- tapOn: "外观"
+- tapOn: "日漫翻页"
+- tapOn: "显示"
+- scrollUntilVisible:
+    element:
+      text: "宽图怎么显示"
+    direction: DOWN
+- runFlow:
+    when:
+      visible:
+        id: "com.android.systemui:id/ok"
+    commands:
+      - tapOn:
+          id: "com.android.systemui:id/ok"
+- tapOn: "拆成两页"
+- back
+- runFlow: comic-open-menu.yaml
+- tapOn: "下一屏"
+- extendedWaitUntil:
+    visible: "2/7 页 · 右半"
+    timeout: 30000
+- runFlow: comic-open-menu.yaml
+- tapOn: "下一屏"
+- extendedWaitUntil:
+    visible: "2/7 页 · 左半"
+    timeout: 30000
+- copyTextFrom: "2/7 页 · 左半"
+- evalScript: ${output.savedComicPosition = maestro.copiedText}
+- back
+- extendedWaitUntil:
+    visible: ${BOOK_TITLE}
+    timeout: 15000
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: ${BOOK_TITLE}
+    timeout: 30000
+- tapOn:
+    text: ${BOOK_TITLE}
+    index: 0
+- extendedWaitUntil:
+    visible: "2/7 页 · 左半"
+    timeout: 30000
+- copyTextFrom: "2/7 页 · 左半"
+- assertTrue:
+    condition: ${maestro.copiedText === output.savedComicPosition}
+    label: Process restart must restore the same source page and half
+- runFlow: comic-open-menu.yaml
+- tapOn: "上一屏"
+- extendedWaitUntil:
+    visible: "2/7 页 · 右半"
+    timeout: 30000
+- runFlow: comic-open-menu.yaml
+- tapOn: "外观"
+- tapOn: "本书"
+- tapOn: "显示"
+- scrollUntilVisible:
+    element:
+      text: "仅这张图.*"
+    direction: DOWN
+- tapOn: "整张图"
+- back
+- extendedWaitUntil:
+    visible: "2/7 页"
+    timeout: 30000
+- back
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: ${BOOK_TITLE}
+    timeout: 30000
+- tapOn:
+    text: ${BOOK_TITLE}
+    index: 0
+- extendedWaitUntil:
+    visible: "2/7 页"
+    timeout: 30000
+- runFlow: comic-open-menu.yaml
+- tapOn: "外观"
+- tapOn: "本书"
+- tapOn: "显示"
+- scrollUntilVisible:
+    element:
+      text: "仅这张图.*"
+    direction: DOWN
+- tapOn: "跟随本书"
+- back
+- extendedWaitUntil:
+    visible: "2/7 页 · 右半"
+    timeout: 30000
+- back

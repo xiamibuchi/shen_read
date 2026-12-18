@@ -1,0 +1,14 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MagicNumber:RhinoContext.kt:RhinoContext$10</ID>
+    <ID>MagicNumber:RhinoContext.kt:RhinoContext$5</ID>
+    <ID>MagicNumber:RhinoScriptEngine.kt:RhinoScriptEngine$4</ID>
+    <ID>MagicNumber:RhinoScriptEngine.kt:RhinoScriptEngine$400</ID>
+    <ID>MagicNumber:RhinoScriptEngine.kt:RhinoScriptEngine.&lt;no name provided&gt;$10000</ID>
+    <ID>SwallowedException:CatchableNativeJavaObject.kt:error: RuntimeException</ID>
+    <ID>TooGenericExceptionCaught:CatchableNativeJavaObject.kt:error: RuntimeException</ID>
+    <ID>TooGenericExceptionCaught:RhinoScriptEngine.kt:RhinoScriptEngine$var9: Exception</ID>
+  </CurrentIssues>
+</SmellBaseline>

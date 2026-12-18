@@ -1,0 +1,135 @@
+syntax = "proto3";
+
+package shenread.lan.v1;
+
+option java_package = "io.shenread.protocol.lan.v1";
+option java_multiple_files = true;
+
+message SourceItem {
+  string url = 1;
+  string name = 2;
+  string group = 3;
+  bool enabled = 4;
+  string version = 5;
+}
+
+message SourcePage {
+  repeated SourceItem items = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+message SourceDetail {
+  string url = 1;
+  string json = 2;
+  string version = 3;
+}
+
+message SourceSaveRequest {
+  string url = 1;
+  string json = 2;
+  string version = 3;
+}
+
+message SourceBatchRequest {
+  repeated string urls = 1;
+  string action = 2;
+  optional string group = 3;
+}
+
+message SourceUrls {
+  repeated string values = 1;
+}
+
+message SourceExportRequest {
+  SourceUrls urls = 1;
+}
+
+message SourceJson {
+  string json = 1;
+}
+
+message SourceHistory {
+  string history = 1;
+}
+
+message SourceImportEntry {
+  string url = 1;
+  string name = 2;
+  bool existing = 3;
+  bool changed = 4;
+}
+
+message SourceImportPreview {
+  string id = 1;
+  string summary = 2;
+  repeated SourceImportEntry details = 3;
+}
+
+message SourceImportCommitRequest {
+  string id = 1;
+  bool overwrite = 2;
+}
+
+message SourceImportReceipt {
+  int32 added = 1;
+  int32 updated = 2;
+  optional string safety_id = 3;
+}
+
+message SourceCheckRequest {
+  repeated string urls = 1;
+  optional string keyword = 2;
+  optional int64 timeout_seconds = 3;
+  SourceStages stages = 4;
+  optional string book_url = 5;
+}
+
+message SourceStages {
+  repeated string values = 1;
+}
+
+message SourceDebugRequest {
+  string url = 1;
+  string stage = 2;
+  optional string input = 3;
+  optional string rule = 4;
+  optional string payload = 5;
+  optional int64 timeout = 6;
+}
+
+message SourceTaskId {
+  string id = 1;
+}
+
+message SourceStageResult {
+  string stage = 1;
+  string status = 2;
+  string detail = 3;
+  int64 elapsed_ms = 4;
+  optional string failure_kind = 5;
+}
+
+message SourceCheckResult {
+  string url = 1;
+  string name = 2;
+  int64 checked_at = 3;
+  repeated SourceStageResult results = 4;
+}
+
+message SourceTaskResult {
+  repeated SourceCheckResult checks = 1;
+  optional string output = 2;
+  repeated string logs = 3;
+  optional string response = 4;
+  bool has_checks = 5;
+}
+
+message SourceTask {
+  string id = 1;
+  string state = 2;
+  string progress = 3;
+  SourceTaskResult result = 4;
+  optional string error = 5;
+}

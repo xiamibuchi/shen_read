@@ -1,0 +1,26 @@
+export type Session = { device: string; host: string; hostId?: string; id?: string };
+export type Book = { id: string; name: string; author: string; origin: string; groupId?: number; version?: string; readable?: boolean; progress?: string; cover?: boolean; cacheSummary?: string; lastReadAt?: number };
+export type Group = { id: number; name: string };
+export type Locator = Record<string, unknown>;
+export type Chapter = {
+  book: Book; format: string; chapters: { index: number; title: string }[];
+  index: number; text: string; revision: string; windowStart: number;
+  chapterLength: number; resumeOffset: number; basePosition?: Locator;
+  pageCount?: number;
+  html?: string; layoutNotice?: string; epubHref?: string; spans?: { start: number; end: number; location: { href: string; cssSelector?: string; highlight?: string } }[];
+  navigationVersion?: number; restorePending?: boolean; readingAction?: boolean; originScope?: string;
+};
+export type EpubManifest = { bookId: string; revision: string; readingOrder: { href: string; title: string; index: number }[]; resources: { href: string; mediaType: string }[]; maxResourceBytes: number; maxChapterBytes: number };
+export type EpubSelection = { offset: number; endOffset: number; quote: string; href: string; cssSelector?: string; textOffset?: number };
+export type ReadingNote = { id: number; kind: 'BOOKMARK' | 'HIGHLIGHT'; chapter: number; title: string; offset: number; endOffset?: number; quote: string; note?: string; colorIndex: number; version: string; jumpable: boolean; exact: boolean };
+export type ReadingNotes = { items: ReadingNote[]; bookVersion: string; limited: boolean };
+export type SearchHit = { id: string; chapterTitle: string; excerpt: string; matchStart: number; matchEnd: number; locator: Locator; webOffset?: number };
+export type SearchResult = { hits: SearchHit[]; scannedChapters: number; totalChapters: number; cachedChapters: number; skippedChapters: number; finished: boolean; limited: boolean; error?: string; searchableChapters?: number };
+export type Page<T> = { items: T[]; total: number; page: number; pageSize: number; snapshotVersion?: string; unchanged?: boolean };
+export type Source = { url: string; name: string; group: string; enabled: boolean; version?: string };
+export type SourceDetail = { url: string; json: string; version: string };
+export type Task = { id: string; state: string; progress?: string; result?: unknown; error?: string };
+export type Device = { id: string; name: string; platform?: string; pairedAt?: number; lastConnectedAt?: number; connection?: string };
+export type TransferPreview = { id: string; title: string; author: string; existing: boolean; compatible: boolean; added: number; changed: number; count: number; bookmarks: number; highlights: number; cachedChapters: number; totalChapters: number; decisions: string[] };
+export type TransferManifest = { version: number; id: string; fileName: string; title: string; kind: string; bytes: number; sha256: string; chunkBytes: number; chunkHashes: string[]; cachedChapters: number; totalChapters: number };
+export type Transfer = { id: string; state: string; direction: string; title: string; fileName: string; kind: string; bytes: number; receivedBytes: number; missingChunks: number[]; createdAt: number; updatedAt: number; error?: string; manifest?: TransferManifest; preview?: TransferPreview; receipt?: unknown };

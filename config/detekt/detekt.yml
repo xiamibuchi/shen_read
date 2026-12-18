@@ -1,0 +1,191 @@
+# detekt 2.x 规则配置
+#
+# 职责边界：只做「语义分析」。排版交给 ktlint（Spotless），架构交给 Konsist。
+# 未在此列出的规则全部沿用 buildUponDefaultConfig 的默认值，
+# 避免因 detekt 版本升级导致配置键失效（2.0 已把 threshold 系列改名为 allowedXxx）。
+#
+# 阈值策略：起步给宽松值让存量代码通过，随迁移逐级收紧。
+# 冻结存量违规：./gradlew detektBaseline
+#
+# 收紧路线：
+#   LongMethod           120 → 100 → 80 → 60
+#   TooManyFunctions     50  → 40 → 30
+#   LargeClass           1000 → 700 → 500
+
+config:
+  validation: true
+  warningsAsErrors: false
+
+complexity:
+  active: true
+  LongMethod:
+    active: true
+    # 旧项目单个函数达 361 行（ReadBookActivity:468）
+    allowedLines: 100
+  LongParameterList:
+    active: true
+    allowedFunctionParameters: 8
+    allowedConstructorParameters: 10
+    ignoreDefaultParameters: true
+    ignoreDataClasses: true
+  TooManyFunctions:
+    active: true
+    # 旧项目单文件最多 161 个函数（ReadBookActivity.kt）
+    allowedFunctionsPerFile: 50
+    allowedFunctionsPerClass: 30
+    allowedFunctionsPerInterface: 20
+    allowedFunctionsPerObject: 30
+    ignoreDeprecated: true
+    ignorePrivate: true
+    ignoreOverridden: true
+  LargeClass:
+    active: true
+    allowedLines: 1000
+  CyclomaticComplexMethod:
+    active: true
+    allowedComplexity: 20
+    ignoreSingleWhenExpression: true
+  CognitiveComplexMethod:
+    active: true
+    allowedComplexity: 25
+  NestedBlockDepth:
+    active: true
+    allowedDepth: 6
+  ComplexCondition:
+    active: true
+    allowedConditions: 5
+
+coroutines:
+  active: true
+  GlobalCoroutineUsage:
+    active: true
+  SleepInsteadOfDelay:
+    active: true
+  RedundantSuspendModifier:
+    active: true
+  InjectDispatcher:
+    active: true
+    dispatcherNames:
+      - IO
+      - Default
+      - Unconfined
+
+standard-library:
+  active: true
+  UseRequire:
+    active: true
+  UseCheckOrError:
+    active: true
+
+style:
+  active: true
+  MagicNumber:
+    active: true
+    ignoreNumbers:
+      - '-1'
+      - '0'
+      - '1'
+      - '2'
+      - '3'
+      - '100'
+      - '1000'
+    ignorePropertyDeclaration: true
+    ignoreConstantDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+    ignoreAnnotation: true
+    ignoreNamedArgument: true
+    ignoreEnums: true
+  WildcardImport:
+    # 由 ktlint 负责（当前对书源解析引擎关闭）
+    active: false
+  MaxLineLength:
+    # 由 ktlint 的 max_line_length=120 负责，避免同一违规出两份报告
+    active: false
+  UnusedPrivateClass:
+    active: true
+  UnusedPrivateFunction:
+    active: true
+  UnusedPrivateProperty:
+    active: true
+  UnusedParameter:
+    active: true
+  UnusedImport:
+    active: true
+  ReturnCount:
+    active: true
+    # 早返回（guard clause）是 Kotlin 惯用法，不应算作「返回点过多」
+    max: 4
+    excludeGuardClauses: true
+    excludeLabeled: true
+  VarCouldBeVal:
+    active: true
+  LoopWithTooManyJumpStatements:
+    active: true
+  MandatoryBracesLoops:
+    active: true
+
+naming:
+  active: true
+  FunctionNaming:
+    active: true
+    excludes:
+      - '**/test/**'
+      - '**/androidTest/**'
+    functionPattern: '[a-z][a-zA-Z0-9]*'
+    # Compose 可组合函数按官方惯例使用 PascalCase
+    ignoreAnnotated:
+      - 'Composable'
+  ClassNaming:
+    active: true
+    classPattern: '[A-Z][a-zA-Z0-9]*'
+  PackageNaming:
+    active: true
+    packagePattern: '[a-z]+(\.[a-z_][a-z0-9_]*)*'
+  MatchingDeclarationName:
+    active: true
+  MemberNameEqualsClassName:
+    active: true
+  FunctionNameMaxLength:
+    active: true
+    maximumFunctionNameLength: 60
+    excludes:
+      - '**/test/**'
+      - '**/androidTest/**'
+  FunctionNameMinLength:
+    active: true
+    minimumFunctionNameLength: 2
+
+exceptions:
+  active: true
+  TooGenericExceptionCaught:
+    active: true
+  SwallowedException:
+    active: true
+  PrintStackTrace:
+    active: true
+  RethrowCaughtException:
+    active: true
+  ReturnFromFinally:
+    active: true
+  ThrowingExceptionFromFinally:
+    active: true
+  ThrowingNewInstanceOfSameException:
+    active: true
+
+potential-bugs:
+  active: true
+  UnsafeCallOnNullableType:
+    active: true
+  UnsafeCast:
+    active: true
+  LateinitUsage:
+    active: true
+    ignoreOnClassesPattern: '.*(Activity|Fragment|Service|Receiver)$'
+  UnreachableCode:
+    active: true
+  EqualsAlwaysReturnsTrueOrFalse:
+    active: true
+  UnconditionalJumpStatementInLoop:
+    active: true
+  NullableToStringCall:
+    active: true

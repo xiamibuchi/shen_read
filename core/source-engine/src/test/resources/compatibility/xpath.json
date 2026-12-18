@@ -1,0 +1,51 @@
+[
+  {
+    "rule": "//a[@class='title']/text()",
+    "expected": [
+      "剑来",
+      "诡秘之主",
+      "临高启明"
+    ]
+  },
+  {
+    "rule": "//a[@class='title']/@href",
+    "expected": [
+      "/book/1",
+      "/book/2",
+      "/book/3"
+    ]
+  },
+  {
+    "rule": "//div[@class='item']//span/text()",
+    "expected": [
+      "烽火戏诸侯",
+      "爱潜水的乌贼",
+      "吹牛者"
+    ]
+  },
+  {
+    "rule": "//div[@id='main']//a/text()",
+    "expected": [
+      "剑来",
+      "诡秘之主",
+      "临高启明"
+    ]
+  },
+  {
+    "rule": "//li/text()",
+    "expected": [
+      "完本",
+      "连载"
+    ]
+  },
+  {
+    "rule": "//div[@data-id='2']//a/text()",
+    "expected": [
+      "诡秘之主"
+    ]
+  },
+  {
+    "rule": "//div[@class='nothing']/text()",
+    "expected": []
+  }
+]

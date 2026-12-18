@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>连接与使用帮助 · 神羊阅读</title>
+<link rel="stylesheet" href="/theme.generated.css">
+<script>try{const theme=localStorage.getItem('shenread-web-theme')||JSON.parse(localStorage.getItem('shenread-web-reading')||'{}').theme;if(theme==='light'||theme==='dark')document.documentElement.dataset.theme=theme}catch{}</script>
+<style>:root{font:16px/1.8 system-ui;color:var(--text);background:var(--bg)}body{max-width:48em;margin:auto;padding:1.25em;overflow-wrap:anywhere}h1{font-size:1.6em}h2{font-size:1.2em;border-top:1px solid var(--divider);padding-top:1em}a{color:var(--link);text-underline-offset:3px}a:focus-visible{outline:var(--focus-ring-width) solid var(--focus-ring);outline-offset:var(--focus-ring-offset)}li{margin:.5em 0}</style></head>
+<body><nav><a href="/">返回神羊阅读</a></nav><h1>局域网与网页阅读</h1>
+<h2>第一次连接电脑</h2><ol><li>手机和电脑接入同一个可信的局域网。在手机“设置 → 局域网与网页阅读”开启服务。</li><li>在电脑打开手机显示的稳定网页地址。点手机上的“允许新设备配对”，在网页输入一次性配对码。</li><li>在手机核对请求设备并允许配对。配对成功即可使用全部阅读、书架管理、书源管理、设备管理和互传功能。电脑不需要安装证书。</li><li>收藏这个地址。以后使用相同浏览器资料和地址，服务可达时会恢复原配对。重命名设备不改变地址。</li></ol>
+<p>HTTP 内容不加密，请在可信的局域网使用。配对码短时有效，不是长期密码。不要将服务端口映射到公网。</p>
+<h2>管理书架与书源</h2><p>书架支持搜索、分组、排序和多选。单击图书开始阅读；“编辑”和“封面”保存到当前手机。移出书架会保留手机原件和阅读数据。手机同期修改过的项目会要求重新载入，请保留草稿后合并。</p>
+<p>书源的“有效性检查”可检查单个或选中书源；可以指定关键词、书籍地址、阶段和超时，查看最近历史并重试失败项。一次通过只说明所选样本可用，一次失败也不会自动删除书源。站点要求登录或验证时，请回手机完成。导出规则可能包含自定义请求头等凭据，请妥善保存。</p>
+<h2>互传与导入</h2><p>手机书架和书源的单项菜单、多选操作均可“发送到设备”。Android 接收端默认先询问；可对已配对设备开启自动导入，无冲突的新图书备份校验后自动导入，冲突、失败或其他类型的文件保留在任务列表中。电脑可选择或拖入一个图书／备份文件。</p><p>文件传完后先校验；需要手动处理的文件在预览并确认恢复方式后写入书库或书源。不完整的网络书缓存不会自动补下载。传输中断时重新选择同一文件可续传缺少的分块。单文件上限 2 GiB，总暂存准入 4 GiB，实际可用空间由手机检查。</p>
+<h2>阅读与接续</h2><p>网页可阅读 TXT、流式 EPUB、网络文字书、本地 PDF 和本地漫画归档。文字书支持目录、搜索和键盘按屏阅读。EPUB 支持安全的包内图文、字体、样式、注音、公式和脚注；复杂或超限内容会显示提示。</p><p>PDF 和漫画按页加载，可翻页、缩放和按页接续；点底栏的页码即可跳转。漫画可在阅读外观选择从左往右、从右往左或连续条漫滚动。网络漫画仍请在手机阅读；网页上的 PDF 以图片显示，暂不提供选字和全文搜索。</p><p>实际阅读动作自动保存。遇到其他设备的位置会保留候选，选择后接续；历史位置仍可查看。文字书选文可新增批注。离线时可继续看已载入的内容并保留待提交位置；手机关闭后不能继续打开尚未加载的内容。</p>
+<h2>连接不成功时</h2><ul><li>确认手机服务仍在运行、两端网络可互通。访客 Wi-Fi、客户端隔离或禁组播可能阻止发现与连接。</li><li><code>.local</code> 地址无法解析时，可尝试手机显示的备用 IP 地址。它属于另一个网站来源，可能需要单独配对；不要把换 IP 后重新配对误认为原地址已自动恢复。</li><li>服务重启或临时断线通常可自动恢复。若在手机“断开会话”，网页需点击“重新连接”；撤销配对后则需重新配对。</li><li>浏览器清除站点数据、更换资料或使用无痕窗口会影响配对保存。原配对记录已撤销或丢失时，请回手机重新配对。</li><li>空间不足、预览过期或正文版本变化时，先按提示清理空间或重新生成预览／打开正文。旧阅读候选不会因连接失败被静默覆盖。</li></ul>
+</body></html>

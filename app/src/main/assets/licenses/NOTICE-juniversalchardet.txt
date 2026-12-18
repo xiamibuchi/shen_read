@@ -1,0 +1,16 @@
+juniversalchardet 2.5.2
+Artifact: com.github.albfernandez:juniversalchardet:2.5.2
+Source: https://github.com/albfernandez/juniversalchardet/tree/v2.5.2
+License selected for the unmodified library: Mozilla Public License 1.1.
+License text: juniversalchardet-2.5.2-MPL-1.1.txt (in this directory).
+
+(C) Copyright 2016-2017 Alberto Fernández
+(C) Copyright 2006-2007 Kohei TAKETA <k-tak@void.in> (Java port)
+(C) Copyright 2001 Netscape Communications Corporation.
+Contributors include Shy Shalom <shooshX@gmail.com> and Kohei TAKETA.
+
+The upstream source files offer MPL 1.1 / GPL 2.0 or later / LGPL 2.1
+or later alternatives. This application includes the library without modifications
+under the MPL 1.1 option. The original source and notices are available at the
+versioned source link above. No upstream implementation was copied into the
+application's own source files.

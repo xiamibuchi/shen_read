@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">神羊阅读 · ShenRead 应用图标</title><desc id="desc">开放式羊角与暖白羊脸，脸部负形为展开的书页，深苔绿色底。</desc>
+<defs><linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#527563"/><stop offset="1" stop-color="#294B43"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#tile)"/>
+<g transform="translate(-51.2 -51.2) scale(1.2)"><g fill="none" stroke="#FFF8E9" stroke-width="30" stroke-linecap="round"><path d="M207 205 C164 213 130 186 140 153 C144 140 157 134 171 137"/><path d="M305 205 C348 213 382 186 372 153 C368 140 355 134 341 137"/></g><path fill="#FFF8E9" fill-rule="evenodd" d="M209 187 Q256 173 303 187 Q331 196 331 225 L331 286 Q331 337 286 369 Q256 392 226 369 Q181 337 181 286 L181 225 Q181 196 209 187 Z M207 244 Q229 238 252 253 L252 329 Q230 314 207 319 Z M260 253 Q283 238 305 244 L305 319 Q282 314 260 329 Z"/></g>
+</svg>

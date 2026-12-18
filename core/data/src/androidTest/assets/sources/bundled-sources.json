@@ -1,0 +1,4 @@
+[
+    {"bookSourceUrl":"https://bundled-a.invalid","bookSourceName":"内置 A","enabled":true},
+    {"bookSourceUrl":"https://bundled-b.invalid","bookSourceName":"内置 B","enabled":true}
+]

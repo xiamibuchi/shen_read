@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 神羊阅读 · ShenRead：开放式羊角与展开书页负形。源稿见 branding/app-icon.svg。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="768"
+    android:viewportHeight="768">
+    <!-- 512 坐标源稿居中置于 768 坐标画布，给系统遮罩与图标动效留出空间。 -->
+    <group
+        android:scaleX="1.2"
+        android:scaleY="1.2"
+        android:translateX="76.8"
+        android:translateY="76.8">
+        <path
+            android:fillColor="@android:color/transparent"
+            android:strokeColor="#FFF8E9"
+            android:strokeWidth="30"
+            android:strokeLineCap="round"
+            android:pathData="M207,205 C164,213 130,186 140,153 C144,140 157,134 171,137" />
+        <path
+            android:fillColor="@android:color/transparent"
+            android:strokeColor="#FFF8E9"
+            android:strokeWidth="30"
+            android:strokeLineCap="round"
+            android:pathData="M305,205 C348,213 382,186 372,153 C368,140 355,134 341,137" />
+        <path
+            android:fillColor="#FFF8E9"
+            android:fillType="evenOdd"
+            android:pathData="M209,187 Q256,173 303,187 Q331,196 331,225 L331,286 Q331,337 286,369 Q256,392 226,369 Q181,337 181,286 L181,225 Q181,196 209,187 Z M207,244 Q229,238 252,253 L252,329 Q230,314 207,319 Z M260,253 Q283,238 305,244 L305,319 Q282,314 260,329 Z" />
+    </group>
+</vector>

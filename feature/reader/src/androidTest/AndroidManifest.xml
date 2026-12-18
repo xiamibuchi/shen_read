@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <queries>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+    </queries>
+    <application>
+        <!-- This self-instrumented library APK has no production Hilt application. -->
+        <receiver android:name="io.shenread.sync.work.AssetDownloadRecoveryReceiver" tools:node="remove" />
+        <service android:name="io.shenread.feature.reader.aloud.FocusContenderService"
+            android:exported="true" android:foregroundServiceType="mediaPlayback" />
+        <!-- Deterministic test engine only; never packaged in the reader/application APK. -->
+        <service android:name="io.shenread.feature.reader.aloud.FixtureTtsService"
+            android:exported="true" android:label="听书测试引擎（非真人语音）">
+            <intent-filter>
+                <action android:name="android.intent.action.TTS_SERVICE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="android.speech.tts" android:resource="@xml/fixture_tts" />
+        </service>
+    </application>
+</manifest>

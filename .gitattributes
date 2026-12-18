@@ -1,0 +1,32 @@
+# 统一换行符为 LF，避免 Windows 与 CI(Linux) 之间产生纯格式差异
+* text=auto eol=lf
+
+# 源码
+*.kt      text eol=lf
+*.kts     text eol=lf
+*.java    text eol=lf
+*.xml     text eol=lf
+*.json    text eol=lf
+*.md      text eol=lf
+*.yml     text eol=lf
+*.yaml    text eol=lf
+*.toml    text eol=lf
+*.pro     text eol=lf
+*.properties text eol=lf
+
+# 脚本在 Windows 上需要 CRLF，否则 cmd 解析异常
+*.bat     text eol=crlf
+*.cmd     text eol=crlf
+
+# 二进制：不做换行转换，也不参与 diff
+*.jar     binary
+*.png     binary
+*.jpg     binary
+*.jpeg    binary
+*.webp   binary
+*.ttf     binary
+*.otf     binary
+*.gz      binary
+
+# 让 Git 在 diff 时把 ktlint/detekt 的基线当普通文本处理即可
+config/detekt/*.xml linguist-generated=true

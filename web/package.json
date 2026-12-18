@@ -1,0 +1,35 @@
+{
+  "name": "shenread-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "node theme.mjs && node generate-protocol.mjs && tsc --noEmit && node build.mjs",
+    "test:reader": "node --test test/reader-tools.test.mjs test/reading-window.test.mjs test/epub-viewport.test.mjs test/fixed-page-reader.test.mjs",
+    "test:transfers": "node --test test/transfer-kind.test.mjs test/transfers-shelf.test.mjs",
+    "test:protocol": "node generate-protocol.mjs && node --test test/protocol.test.mjs",
+    "test:progress": "node --test test/progress-store.test.mjs test/progress-recovery.test.mjs",
+    "test:epub": "node --test test/epub-adapter.test.mjs"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.5.0",
+    "@xmldom/xmldom": "0.9.12",
+    "css-tree": "3.2.1",
+    "dompurify": "3.5.1",
+    "image-size": "2.3.0",
+    "protobufjs": "8.8.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/css-tree": "3.2.0",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "fake-indexeddb": "6.2.9",
+    "jsdom": "31.0.1",
+    "protobufjs-cli": "2.7.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.2"
+  }
+}
