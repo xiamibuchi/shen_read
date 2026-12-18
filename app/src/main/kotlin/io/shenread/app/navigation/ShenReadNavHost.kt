@@ -237,6 +237,9 @@ private fun NavGraphBuilder.mainDestinations(
         onTranslationService = {
             navController.navigateToSettingsSection(io.shenread.feature.settings.SettingsSection.TRANSLATION)
         },
+        onDictionaryManagement = {
+            navController.navigateToSettingsSection(io.shenread.feature.settings.SettingsSection.DICTIONARY)
+        },
         onBack = { navController.popBackStack() },
         onDownloads = { navController.navigateToDownloads() },
         onOpenReplaceRules = { navController.navigateToReplace() },

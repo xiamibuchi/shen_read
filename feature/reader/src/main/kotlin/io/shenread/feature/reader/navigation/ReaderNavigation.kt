@@ -9,6 +9,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import io.shenread.core.model.book.BookId
 import io.shenread.core.ui.component.PageBackHandler
+import io.shenread.feature.reader.LocalReaderDictionaryManagement
 import io.shenread.feature.reader.LocalReaderTranslationService
 import io.shenread.feature.reader.ReaderScreen
 import io.shenread.feature.reader.media.BookMediaService
@@ -23,6 +24,7 @@ fun NavGraphBuilder.readerScreen(
     onBack: () -> Unit = {},
     onDownloads: () -> Unit = {},
     onTranslationService: (() -> Unit)? = null,
+    onDictionaryManagement: (() -> Unit)? = null,
 ) {
     composable<ReaderRoute> { entry ->
         val id = entry.toRoute<ReaderRoute>().bookId
@@ -33,6 +35,7 @@ fun NavGraphBuilder.readerScreen(
         PageBackHandler(onBack)
         CompositionLocalProvider(
             LocalReaderTranslationService provides onTranslationService,
+            LocalReaderDictionaryManagement provides onDictionaryManagement,
         ) {
             ReaderScreen(
                 onOpenReplaceRules = onOpenReplaceRules,

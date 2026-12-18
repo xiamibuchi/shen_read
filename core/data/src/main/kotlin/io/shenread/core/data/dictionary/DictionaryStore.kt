@@ -28,6 +28,11 @@ data class OfficialDictionary(val id: String, val name: String)
 
 data class DictionaryOffer(val id: String, val version: Int, val bytes: Long, val sha256: String, val url: String)
 
+sealed interface DictionaryDownloadProgress {
+    data class Receiving(val bytes: Long) : DictionaryDownloadProgress
+    data object Installing : DictionaryDownloadProgress
+}
+
 data class InstalledDictionary(val id: String, val name: String, val sha256: String, val version: Int? = null) {
     val official get() = version != null
 }
@@ -66,13 +71,19 @@ class DictionaryStore internal constructor(private val context: Context, private
         }
     }
 
-    suspend fun download(offer: DictionaryOffer): InstalledDictionary = withContext(Dispatchers.IO) {
+    suspend fun download(
+        offer: DictionaryOffer,
+        onProgress: (DictionaryDownloadProgress) -> Unit = {},
+    ): InstalledDictionary = withContext(Dispatchers.IO) {
         require(mutex.withLock { savedOffers()[offer.id]?.maxByOrNull { it.version } } == offer) {
             "请刷新词典列表后重试"
         }
         stage { source ->
-            val digest = request(offer.url) { body -> copy(body.byteStream(), source, offer.bytes) }
+            val digest = request(offer.url) { body ->
+                copy(body.byteStream(), source, offer.bytes) { onProgress(DictionaryDownloadProgress.Receiving(it)) }
+            }
             require(digest == offer.sha256) { "词典下载校验失败" }
+            onProgress(DictionaryDownloadProgress.Installing)
             install(source, digest, offer, "")
         }
     }
@@ -185,7 +196,12 @@ class DictionaryStore internal constructor(private val context: Context, private
         }
     }
 
-    private suspend fun copy(input: InputStream, target: File, expected: Long?): String {
+    private suspend fun copy(
+        input: InputStream,
+        target: File,
+        expected: Long?,
+        onBytesCopied: (Long) -> Unit = {},
+    ): String {
         val digest = MessageDigest.getInstance("SHA-256")
         val cancellation = currentCoroutineContext()
         DigestInputStream(input, digest).use { stream ->
@@ -199,6 +215,7 @@ class DictionaryStore internal constructor(private val context: Context, private
                     size += count
                     require(size <= (expected ?: MAX_FILE)) { "词典文件过大或长度不符" }
                     output.write(buffer, 0, count)
+                    onBytesCopied(size)
                 }
                 require(size > 0 && (expected == null || size == expected)) { "词典文件长度不符" }
             }

@@ -4,11 +4,13 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
 import io.shenread.core.designsystem.theme.ShenStyle
@@ -24,6 +26,8 @@ fun MoreMenu(
     focusable: Boolean = true,
     dismissOnClickOutside: Boolean = true,
     sheetOnCompact: Boolean = false,
+    minWidth: Dp = ShenStyle.MenuMinWidth.dp,
+    verticalPadding: Dp = ShenStyle.SpaceXs.dp,
     trigger: @Composable () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -40,6 +44,8 @@ fun MoreMenu(
                     focusable = focusable,
                     dismissOnClickOutside = dismissOnClickOutside,
                     alignEnd = true,
+                    minWidth = minWidth,
+                    verticalPadding = verticalPadding,
                     content = content,
                 )
             }
@@ -80,6 +86,8 @@ fun AnchoredMoreMenu(
     focusable: Boolean = true,
     dismissOnClickOutside: Boolean = true,
     alignEnd: Boolean = false,
+    minWidth: Dp = ShenStyle.MenuMinWidth.dp,
+    verticalPadding: Dp = ShenStyle.SpaceXs.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val maxHeight = menuAvailableHeight()
@@ -90,14 +98,15 @@ fun AnchoredMoreMenu(
         dismissOnClickOutside = dismissOnClickOutside,
         alignEnd = alignEnd,
         gap = 4.dp,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         Column(
             Modifier.testTag("more-menu-panel")
-                .widthIn(min = ShenStyle.MenuMinWidth.dp, max = 280.dp)
+                .widthIn(min = minWidth, max = 280.dp)
                 .width(IntrinsicSize.Min).heightIn(max = maxHeight)
                 .verticalScroll(
                     rememberScrollState(),
-                ).padding(vertical = ShenStyle.SpaceXs.dp),
+                ).padding(vertical = verticalPadding),
             content = content,
         )
     }

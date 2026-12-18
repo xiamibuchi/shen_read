@@ -54,11 +54,14 @@ class DictionaryStoreTest {
             }.build()
             val store = DictionaryStore(context, client)
             val lookup = LocalDictionary(store)
-            assertTrue(lookup.lookup("book").isEmpty())
+            val emptyLibrary = lookup.lookup("book")
+            assertTrue(!emptyLibrary.hasDictionaries && emptyLibrary.entries.isEmpty())
 
             store.import(Uri.fromFile(first))
             store.import(Uri.fromFile(first))
-            assertEquals(listOf("first"), lookup.lookup("alias").single().senses)
+            val missingWord = lookup.lookup("missing word")
+            assertTrue(missingWord.hasDictionaries && missingWord.entries.isEmpty())
+            assertEquals(listOf("first"), lookup.lookup("alias").entries.single().senses)
             assertEquals(1, store.installed().size)
 
             val initial = store.offers(true).first { it.id == "en-zh" }
@@ -66,21 +69,26 @@ class DictionaryStoreTest {
             val simultaneous = async { store.import(Uri.fromFile(personal)) }
             store.download(initial)
             simultaneous.await()
-            assertEquals(setOf("first", "personal"), lookup.lookup("book").flatMap { it.senses }.toSet())
+            assertEquals(setOf("first", "personal"), lookup.lookup("book").entries.flatMap { it.senses }.toSet())
 
             version = 2
             val update = store.offers(true).first { it.id == "en-zh" && it.version == 2 }
             validDownload = false
-            assertTrue(runCatching { store.download(update) }.isFailure)
+            val progress = mutableListOf<DictionaryDownloadProgress>()
+            assertTrue(runCatching { store.download(update, progress::add) }.isFailure)
+            assertTrue(DictionaryDownloadProgress.Installing !in progress)
             assertEquals(1, store.installed().first { it.id == "en-zh" }.version)
             validDownload = true
-            store.download(update)
+            progress.clear()
+            store.download(update, progress::add)
+            assertEquals(DictionaryDownloadProgress.Receiving(update.bytes), progress[progress.lastIndex - 1])
+            assertEquals(DictionaryDownloadProgress.Installing, progress.last())
             assertEquals(2, store.import(Uri.fromFile(first)).version)
             store.import(Uri.fromFile(second))
             assertEquals(2, store.installed().size)
-            assertEquals(setOf("second", "personal"), lookup.lookup("book").flatMap { it.senses }.toSet())
+            assertEquals(setOf("second", "personal"), lookup.lookup("book").entries.flatMap { it.senses }.toSet())
             store.remove("en-zh")
-            assertEquals(listOf("personal"), lookup.lookup("book").single().senses)
+            assertEquals(listOf("personal"), lookup.lookup("book").entries.single().senses)
         } finally {
             temporary.deleteRecursively()
         }

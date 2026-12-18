@@ -5,11 +5,13 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.shenread.core.data.dictionary.DictionaryEntry
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -17,6 +19,36 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class LocalDictionaryTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
+    @Test fun noDictionariesOffersManagement() {
+        var opened = 0
+        compose.setContent {
+            DictionaryPopoverContent(
+                "book",
+                emptyList(),
+                false,
+                320.dp,
+                {},
+                {},
+                {},
+                hasDictionaries = false,
+                onManageDictionaries = { opened++ },
+            )
+        }
+        val notice = compose.onNodeWithText("尚未安装离线词典").assertIsDisplayed()
+        val label = compose.onNodeWithText("词典管理", useUnmergedTree = true).assertIsDisplayed()
+        assertEquals(notice.fetchSemanticsNode().boundsInRoot.left, label.fetchSemanticsNode().boundsInRoot.left, 1f)
+        compose.onNodeWithText("词典管理").assertIsDisplayed().performClick()
+        compose.runOnIdle { assertEquals(1, opened) }
+    }
+
+    @Test fun missingWordKeepsTheNoDefinitionMessage() {
+        compose.setContent {
+            DictionaryPopoverContent("book", emptyList(), false, 320.dp, {}, {}, {}, onManageDictionaries = {})
+        }
+        compose.onNodeWithText("本地词典暂无“book”的释义").assertIsDisplayed()
+        compose.onNodeWithText("词典管理").assertDoesNotExist()
+    }
 
     @Test fun chineseExamplesShowReadableFormsAndPinyin() {
         val entry = DictionaryEntry(

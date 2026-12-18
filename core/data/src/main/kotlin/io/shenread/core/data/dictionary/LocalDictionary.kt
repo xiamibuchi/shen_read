@@ -11,11 +11,14 @@ data class DictionaryEntry(
     val senses: List<String>,
 )
 
+data class DictionaryLookupResult(val hasDictionaries: Boolean, val entries: List<DictionaryEntry>)
+
 class LocalDictionary @javax.inject.Inject constructor(private val store: DictionaryStore) {
-    suspend fun lookup(text: String): List<DictionaryEntry> {
+    suspend fun lookup(text: String): DictionaryLookupResult = store.withInstalled { items ->
         val key = dictionaryKey(text)
-        if (key.isEmpty() || key.codePointCount(0, key.length) > 100) return emptyList()
-        return store.withInstalled { items ->
+        val entries = if (key.isEmpty() || key.codePointCount(0, key.length) > 100) {
+            emptyList()
+        } else {
             val preferred = if (key.first().code < 128) "en-zh" else "zh-zh"
             items.sortedBy {
                 if (it.first.id == preferred) {
@@ -34,6 +37,7 @@ class LocalDictionary @javax.inject.Inject constructor(private val store: Dictio
                     }
                 }
         }
+        DictionaryLookupResult(items.isNotEmpty(), entries)
     }
 
     private fun lookupLegacy(id: String, file: File, key: String): List<DictionaryEntry> =

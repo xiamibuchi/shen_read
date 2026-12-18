@@ -4,7 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.shenread.core.data.dictionary.DictionaryEntry
+import io.shenread.core.data.dictionary.DictionaryLookupResult
 import io.shenread.core.data.dictionary.LocalDictionary
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -17,7 +17,7 @@ private const val DICTIONARY_LOG_TAG = "ReaderDictionary"
 
 internal data class DictionaryPopoverState(
     val word: String = "",
-    val entries: List<DictionaryEntry>? = null,
+    val result: DictionaryLookupResult? = null,
     val error: Boolean = false,
 )
 

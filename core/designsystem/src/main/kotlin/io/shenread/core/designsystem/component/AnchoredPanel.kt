@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.*
@@ -37,6 +38,7 @@ fun AnchoredPanel(
     readyForEntry: Boolean = true,
     onHidden: () -> Unit = {},
     paneBounds: IntRect? = null,
+    containerColor: Color = MaterialTheme.colorScheme.surface,
     content: @Composable () -> Unit,
 ) {
     val density = LocalDensity.current
@@ -105,7 +107,7 @@ fun AnchoredPanel(
             },
             shape = MaterialTheme.shapes.medium,
             shadowElevation = 0.dp,
-            color = MaterialTheme.colorScheme.surface,
+            color = containerColor,
         ) { content() }
     }
 }

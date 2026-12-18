@@ -7,24 +7,29 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
@@ -34,6 +39,7 @@ import io.shenread.core.data.dictionary.DictionaryEntry
 import io.shenread.core.designsystem.component.TextButton
 
 internal val DictionaryPanelHeight = 320.dp
+internal val LocalReaderDictionaryManagement = staticCompositionLocalOf<(() -> Unit)?> { null }
 
 /** Definition scrolls independently; the three actions always stay visible at the bottom. */
 @Composable
@@ -69,15 +75,16 @@ internal fun DictionaryPanel(
     searchBook: (String) -> Unit,
 ) {
     val context = LocalContext.current
+    val manageDictionaries = LocalReaderDictionaryManagement.current
     val viewModel: DictionaryPopoverViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(word) { viewModel.lookup(word) }
-    val entries = state.entries.takeIf { state.word == word }
+    val result = state.result.takeIf { state.word == word }
     val error = state.word == word && state.error
     host {
         DictionaryPopoverContent(
             word,
-            entries,
+            result?.entries,
             error,
             DictionaryPanelHeight,
             onBing = { openSearch(context, "www.bing.com", "/search", "q", word) },
@@ -87,6 +94,13 @@ internal fun DictionaryPanel(
                 searchBook(word)
             },
             onTranslate = onTranslate,
+            hasDictionaries = result?.hasDictionaries != false,
+            onManageDictionaries = manageDictionaries?.let { navigate ->
+                {
+                    dismiss()
+                    navigate()
+                }
+            },
         )
     }
 }
@@ -101,6 +115,8 @@ internal fun DictionaryPopoverContent(
     onBaidu: () -> Unit,
     onBookSearch: () -> Unit,
     onTranslate: (() -> Unit)? = null,
+    hasDictionaries: Boolean = true,
+    onManageDictionaries: (() -> Unit)? = null,
 ) {
     Column(
         Modifier.fillMaxWidth().height(maxHeight).testTag("dictionary-popover"),
@@ -131,6 +147,15 @@ internal fun DictionaryPopoverContent(
                 error -> Text("本地词典读取失败", color = MaterialTheme.colorScheme.error)
 
                 entries == null -> Text("正在查找本地词典…")
+
+                !hasDictionaries -> {
+                    Text("尚未安装离线词典")
+                    onManageDictionaries?.let { action ->
+                        TextButton(onClick = action, contentPadding = PaddingValues(vertical = 8.dp)) {
+                            Text("词典管理", Modifier.widthIn(min = ButtonDefaults.MinWidth), textAlign = TextAlign.Start)
+                        }
+                    }
+                }
 
                 entries.isEmpty() -> Text("本地词典暂无“$word”的释义")
 

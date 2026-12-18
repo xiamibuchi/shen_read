@@ -68,6 +68,8 @@ fun SettingsScreen(
                     SettingsHome(onSection)
                 } else if (section == SettingsSection.TRANSLATION) {
                     TranslationSettingsSection(viewModel)
+                } else if (section == SettingsSection.DICTIONARY) {
+                    DictionarySettingsSection(snackbar)
                 } else {
                     SettingsSectionContent(
                         section,
@@ -163,9 +165,7 @@ private fun SettingsSectionContent(
 
         SettingsSection.ALOUD -> AloudOptions(model)
 
-        SettingsSection.TRANSLATION -> Unit
-
-        SettingsSection.DICTIONARY -> DictionarySettingsSection()
+        SettingsSection.TRANSLATION, SettingsSection.DICTIONARY -> Unit
 
         SettingsSection.SOURCES -> {
             SettingsBlock("书源与规则", dividerAfter = false) {
