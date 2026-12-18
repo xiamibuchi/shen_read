@@ -4,6 +4,10 @@ on:
   push:
     branches: [ main ]
   pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -11,7 +15,7 @@ concurrency:
 
 jobs:
   editor-web:
-    name: Shared code editor
+    name: Web and shared editor
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,6 +24,14 @@ jobs:
           node-version: '24'
       - run: corepack pnpm install --frozen-lockfile
       - run: corepack pnpm --filter shenread-code-editor test
+      - name: Test and build the web reader
+        run: |
+          corepack pnpm --filter shenread-web test:protocol
+          corepack pnpm --filter shenread-web test:progress
+          corepack pnpm --filter shenread-web test:epub
+          corepack pnpm --filter shenread-web test:reader
+          corepack pnpm --filter shenread-web test:transfers
+          corepack pnpm --filter shenread-web build
   # ── 三套质量工具，各自独立 job，失败时定位更快 ──
   ktlint:
     name: ktlint (formatting)
@@ -78,7 +90,7 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew testDebugUnitTest --stacktrace
+      - run: ./gradlew testDebugUnitTest :core:model:test :core:contracts:test :core:comic:test --stacktrace
 
   # ── x86_64 回归：ABI 从「只 arm」放开后必须有测试守住 ──
   instrumented-x86_64:

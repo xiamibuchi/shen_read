@@ -202,6 +202,10 @@ private fun NavGraphBuilder.mainDestinations(
 
     replaceScreen(onBack = { navController.popBackStack() })
 
+    readingDestinations(navController)
+}
+
+private fun NavGraphBuilder.readingDestinations(navController: NavHostController) {
     bookInfoScreen(
         onBack = { navController.popBackStack() },
         onRead = { bookId -> navController.navigateToReader(bookId) },

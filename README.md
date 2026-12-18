@@ -28,6 +28,7 @@ corepack pnpm --filter shenread-web build
 ## 文档
 
 - [开发导引](AGENTS.md)
+- [贡献指南](CONTRIBUTING.md)
 - [项目结构与定位入口](docs/PROJECT_STRUCTURE.md)
 - [品牌名称与图标资源](branding/README.md)
 - [开发环境](docs/DEVELOPMENT.md)

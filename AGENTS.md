@@ -13,6 +13,14 @@ Android 阅读器，项目名 `shen_view`，产品名「神羊阅读」，英文
 - `third_party/`、历史文档及验收产物仅在相关任务中按需读取；词典任务先读 `dictionaries/README.md` 和 `dictionaries/FORMAT.md`。
 - 大型词库、书源列表、日志及测试数据用本地脚本筛选、统计，只读取摘要和限量样例。
 
+## Git 工作流程
+
+Git 操作按 [贡献指南](CONTRIBUTING.md) 执行。
+
+- 开始新改动前检查工作区，核对远端 `main`，从其最新提交建立 `<type>/<kebab-case>` 分支。继续已有任务时沿用该任务的分支并保留正在进行的改动。
+- 提交前核对暂存区，只提交任务相关文件，并按改动范围运行下文的验证。提交标题和 PR 标题使用 Conventional Commits，例如 `fix(dictionary): 保留已安装词典`。
+- 推送前运行 `python tools/check_git_conventions.py --base origin/main`。使用没有 `origin/main` 的隔离检出时，将 `--base` 指向已核实的目标 `main` 提交。创建或更新 PR 前，用 `--pr-title` 同时检查拟用标题。
+
 ## 开发约定
 
 - 使用 Kotlin、Compose、Hilt、协程和 Flow；复用现有模块与约定插件，依赖统一在版本目录维护。
