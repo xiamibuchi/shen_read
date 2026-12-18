@@ -7,6 +7,10 @@ on:
         description: "Version of all three dictionaries (increase when the content changes)"
         required: true
         default: "4"
+      mirror-only:
+        description: "Prepare the existing GitHub release for Pages without rebuilding or publishing on GitHub"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -24,6 +28,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Export and publish
+        if: ${{ !inputs.mirror-only }}
         env:
           GH_TOKEN: ${{ github.token }}
           DATA_VERSION: ${{ inputs.data-version }}
@@ -59,3 +64,17 @@ jobs:
           if jq -e .isDraft <<< "$release" >/dev/null; then
             gh release edit "$tag" --draft=false --latest=false
           fi
+      - name: Prepare Cloudflare Pages assets
+        run: |
+          set -euo pipefail
+          python tools/mirror_mdict.py \
+            --index-url "https://github.com/$GITHUB_REPOSITORY/releases/download/dictionaries/index.json" \
+            --base-url "https://shenread-downloads.pages.dev/dictionaries" \
+            --output build/dictionaries/pages
+      - name: Save Pages upload bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: shenread-pages
+          path: build/dictionaries/pages/
+          include-hidden-files: false
+          if-no-files-found: error
