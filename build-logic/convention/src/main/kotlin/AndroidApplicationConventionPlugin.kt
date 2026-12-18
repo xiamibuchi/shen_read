@@ -12,8 +12,8 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
 
             defaultConfig {
                 targetSdk = BuildConfig.TARGET_SDK
-                versionCode = 1
-                versionName = "1.0.0"
+                versionCode = providers.gradleProperty("shenreadVersionCode").get().toInt()
+                versionName = providers.gradleProperty("shenreadVersionName").get()
 
                 // 内置支持的语言；由 build-logic 统一管理，避免各模块不一致
                 resourceConfigurations += listOf(

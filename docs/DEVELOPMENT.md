@@ -126,7 +126,7 @@ corepack pnpm --filter shenread-code-editor test
 
 ## 四、签名
 
-见 [`docs/SIGNING.md`](SIGNING.md)。keystore 与口令都**不在仓库里**。
+本地签名见 [Release 签名](SIGNING.md)。GitHub Secrets、版本和 APK 发布见 [Android 手动发版](ANDROID_RELEASE.md)。
 
 ## 五、包含书源的安装包
 
