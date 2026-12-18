@@ -5,18 +5,26 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import android.util.AtomicFile
 import dagger.hilt.android.qualifiers.ApplicationContext
+import io.shenread.core.data.BuildConfig
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.ResponseBody
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
 import java.security.DigestInputStream
 import java.security.MessageDigest
@@ -26,7 +34,14 @@ import javax.inject.Singleton
 
 data class OfficialDictionary(val id: String, val name: String)
 
-data class DictionaryOffer(val id: String, val version: Int, val bytes: Long, val sha256: String, val url: String)
+data class DictionaryOffer(
+    val id: String,
+    val version: Int,
+    val bytes: Long,
+    val sha256: String,
+    val url: String,
+    val fallbackUrl: String? = null,
+)
 
 sealed interface DictionaryDownloadProgress {
     data class Receiving(val bytes: Long) : DictionaryDownloadProgress
@@ -38,13 +53,20 @@ data class InstalledDictionary(val id: String, val name: String, val sha256: Str
 }
 
 @Singleton
-class DictionaryStore internal constructor(private val context: Context, private val client: OkHttpClient) {
+class DictionaryStore internal constructor(
+    private val context: Context,
+    private val client: OkHttpClient,
+    mirrorBaseUrl: String = "",
+) {
     @Inject
     constructor(@ApplicationContext context: Context) : this(
         context,
-        OkHttpClient.Builder().followSslRedirects(false).callTimeout(3, TimeUnit.MINUTES).build(),
+        httpClient(),
+        BuildConfig.DICTIONARY_MIRROR_BASE_URL,
     )
 
+    private val mirrorBaseUrl = mirrorBaseUrl.trimEnd('/').takeIf(String::isNotBlank)
+    private val mirrorCatalogUrl = this.mirrorBaseUrl?.let { "$it/index.json" }
     private val root = File(context.filesDir, "mdict")
     private val registry = AtomicFile(File(root, "installed.json"))
     private val catalog = AtomicFile(File(root, "catalog.json"))
@@ -54,13 +76,7 @@ class DictionaryStore internal constructor(private val context: Context, private
 
     suspend fun offers(refresh: Boolean): List<DictionaryOffer> = withContext(Dispatchers.IO) {
         if (refresh) {
-            val text = request(CATALOG_URL) { body ->
-                body.source().use { source ->
-                    require(!source.request(MAX_CATALOG.toLong() + 1))
-                    source.readUtf8()
-                }
-            }
-            val offers = parseCatalog(text)
+            val (text, offers) = fromSources(mirrorCatalogUrl, CATALOG_URL, ::fetchCatalog)
             mutex.withLock {
                 catalog.write(text)
                 reconcile(offers)
@@ -75,16 +91,31 @@ class DictionaryStore internal constructor(private val context: Context, private
         offer: DictionaryOffer,
         onProgress: (DictionaryDownloadProgress) -> Unit = {},
     ): InstalledDictionary = withContext(Dispatchers.IO) {
-        require(mutex.withLock { savedOffers()[offer.id]?.maxByOrNull { it.version } } == offer) {
+        val current = mutex.withLock { savedOffers()[offer.id]?.maxByOrNull { it.version } }
+        require(
+            current != null && current.version == offer.version && current.sha256 == offer.sha256 &&
+                current.bytes == offer.bytes,
+        ) {
             "请刷新词典列表后重试"
         }
+        val githubAsset = current.url.removePrefix("$RELEASE_URL/")
+            .takeIf { it != current.url && '/' !in it }
+        val mirrorUrl = mirrorBaseUrl?.let { base -> githubAsset?.let { "$base/$it" } }
+        val primary = mirrorUrl ?: current.url
+        val fallback = if (mirrorUrl == null) current.fallbackUrl else current.url
         stage { source ->
-            val digest = request(offer.url) { body ->
-                copy(body.byteStream(), source, offer.bytes) { onProgress(DictionaryDownloadProgress.Receiving(it)) }
+            val digest = fromSources(primary, fallback) { url ->
+                onProgress(DictionaryDownloadProgress.Receiving(0))
+                request(url) { body ->
+                    val received = copy(body.byteStream(), source, current.bytes) {
+                        onProgress(DictionaryDownloadProgress.Receiving(it))
+                    }
+                    require(received == current.sha256) { "词典下载校验失败" }
+                    received
+                }
             }
-            require(digest == offer.sha256) { "词典下载校验失败" }
             onProgress(DictionaryDownloadProgress.Installing)
-            install(source, digest, offer, "")
+            install(source, digest, current, "")
         }
     }
 
@@ -223,13 +254,54 @@ class DictionaryStore internal constructor(private val context: Context, private
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
-    private inline fun <T> request(url: String, block: (ResponseBody) -> T): T {
+    private suspend fun <T> request(url: String, block: suspend (ResponseBody) -> T): T = coroutineScope {
         val request = Request.Builder().url(url).build()
         require(request.url.isHttps)
-        return client.newCall(request).execute().use { response ->
-            check(response.isSuccessful) { "词典服务器返回 HTTP ${response.code}" }
-            block(checkNotNull(response.body))
+        val call = client.newCall(request)
+        val cancellation = launch(Dispatchers.Default, start = CoroutineStart.UNDISPATCHED) {
+            try {
+                awaitCancellation()
+            } finally {
+                call.cancel()
+            }
         }
+        try {
+            ensureActive()
+            call.execute().use { response ->
+                if (!response.isSuccessful) throw httpFailure(response.code)
+                block(response.body)
+            }
+        } catch (error: IOException) {
+            ensureActive()
+            throw error
+        } finally {
+            cancellation.cancel()
+        }
+    }
+
+    private suspend fun fetchCatalog(url: String): Pair<String, List<DictionaryOffer>> = request(url) { body ->
+        val text = body.source().use { source ->
+            require(!source.request(MAX_CATALOG.toLong() + 1))
+            source.readUtf8()
+        }
+        text to parseCatalog(text)
+    }
+
+    private suspend fun <T> fromSources(primary: String?, fallback: String?, read: suspend (String) -> T): T {
+        val alternative = fallback?.takeUnless { it == primary }
+        if (primary == null) return read(checkNotNull(alternative))
+        val failure = try {
+            return read(primary)
+        } catch (error: IOException) {
+            error
+        } catch (error: IllegalArgumentException) {
+            error
+        } catch (error: JSONException) {
+            error
+        }
+        currentCoroutineContext().ensureActive()
+        if (alternative == null) throw failure
+        return read(alternative)
     }
 
     private fun installedOnDisk(): List<InstalledDictionary> {
@@ -308,14 +380,30 @@ class DictionaryStore internal constructor(private val context: Context, private
             OfficialDictionary("zh-en", "汉英"),
             OfficialDictionary("en-zh", "英汉"),
         )
-        private const val CATALOG_URL =
-            "https://github.com/xiamibuchi/shen_read/releases/download/dictionaries/index.json"
+        private const val RELEASE_URL = "https://github.com/xiamibuchi/shen_read/releases/download/dictionaries"
+        private const val CATALOG_URL = "$RELEASE_URL/index.json"
         private const val MAX_CATALOG = 64 * 1024
         private const val MAX_CATALOG_ENTRIES = 150
         private const val MAX_FILE = 512L * 1024 * 1024
         private const val MAX_NAME = 200
         private const val LEGACY_VERSION = 4
         private val SHA256 = Regex("[0-9a-f]{64}")
+
+        internal fun httpClient(): OkHttpClient = OkHttpClient.Builder()
+            .retryOnConnectionFailure(false)
+            .followSslRedirects(false)
+            .callTimeout(3, TimeUnit.MINUTES)
+            .addNetworkInterceptor { chain ->
+                val response = chain.proceed(chain.request())
+                if (!response.isSuccessful && !response.isRedirect) {
+                    // OkHttp can resend some non-success responses even with connection retries disabled.
+                    response.use { throw httpFailure(it.code) }
+                }
+                response
+            }
+            .build()
+
+        private fun httpFailure(code: Int) = IOException("词典服务器返回 HTTP $code")
 
         internal fun parseCatalog(text: String): List<DictionaryOffer> {
             val index = JSONObject(text)
@@ -330,10 +418,10 @@ class DictionaryStore internal constructor(private val context: Context, private
                     row.getLong("bytes"),
                     row.getString("sha256"),
                     row.getString("url"),
+                    row.optString("fallbackUrl").takeIf(String::isNotBlank),
                 ).also {
-                    officialName(it.id)
                     require(it.version > 0 && it.bytes in 1..MAX_FILE && SHA256.matches(it.sha256))
-                    require(it.url.startsWith("https://"))
+                    require(isHttps(it.url) && (it.fallbackUrl == null || isHttps(it.fallbackUrl)))
                 }
             }
             require(offers.map { it.id to it.version }.distinct().size == offers.size)
@@ -343,5 +431,9 @@ class DictionaryStore internal constructor(private val context: Context, private
         }
 
         private fun officialName(id: String) = OFFICIAL.first { it.id == id }.name
+
+        private fun isHttps(url: String): Boolean = url.toHttpUrlOrNull()?.let {
+            it.isHttps && it.username.isEmpty() && it.password.isEmpty()
+        } == true
     }
 }

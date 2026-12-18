@@ -57,4 +57,12 @@ python tools/export_mdict.py --base-url https://github.com/xiamibuchi/shen_read/
 
 导出目录为 `build/dictionaries/mdict/`，包含三本 `.mdx`、每本词典的许可 ZIP 和 `index.json`。文件名包含版本号。同一词库和版本发布后固定不变。更新时通过 `--previous-index` 保留已发布版本的散列，使旧版官方 MDX 从本地导入时也能识别。目录索引的 `url` 和 `licenseUrl` 使用公开 HTTPS URL。
 
-默认下载源由 GitHub 的 `dictionaries` Release 提供。把工作流合入默认分支后，首次可手动运行 **Publish MDict dictionaries** 发布 v4。后续要更新维护数据时，从新版词库包导出，先上传版本化的词库及许可，再更新索引。也可以用其他 HTTPS 对象存储托管这些文件。具体安装和查词逻辑见 [阅读中查词](../docs/DICTIONARY_LOOKUP.md)。
+GitHub 的 `dictionaries` Release 保留正式发布文件，手动运行 **Publish MDict dictionaries** 发布。后续要更新维护数据时，从新版词库包导出，先上传版本化的词库及许可，再更新索引。具体安装和查词逻辑见 [阅读中查词](../docs/DICTIONARY_LOOKUP.md)。
+
+### Cloudflare Pages 镜像
+
+Pages 项目使用 Direct Upload，下载索引位于 `https://shenread-downloads.pages.dev/dictionaries/index.json`。镜像只发布静态词典、许可和索引。GitHub Release 继续提供同一批文件，并作为 App 的备用源。
+
+手动运行 **Publish MDict dictionaries**。勾选 `mirror-only` 可用已发布的 GitHub Release 生成 Pages 上传包。下载产物 `shenread-pages`，在 Cloudflare Pages 项目里创建 Production 部署并上传 ZIP。ZIP 根目录应包含 `_headers` 和 `dictionaries/`。也可以在本地用 `tools/mirror_mdict.py` 生成目录，再运行 `wrangler pages deploy build/dictionaries/pages --project-name=shenread-downloads --branch=main`。工具会检查每份词典的 SHA-256 和 Pages 的单文件大小限制。
+
+Android 默认使用 Pages，配置位于 `gradle.properties`。每次加载索引或下载词典时，先尝试一次 Pages，失败后尝试一次 GitHub，单个来源的请求超时为 3 分钟。两次均失败后，用户可以手动重试。临时换镜像时可用 `-PshenreadDictionaryMirrorBaseUrl=<HTTPS 目录地址>` 构建。

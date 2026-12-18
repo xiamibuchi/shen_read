@@ -1,11 +1,24 @@
 import io.shenread.buildlogic.PnpmAssetBuild
+import java.net.URI
 
 plugins {
     alias(libs.plugins.shenread.android.library)
     alias(libs.plugins.shenread.android.hilt)
 }
 
+val dictionaryMirrorBaseUrl = providers.gradleProperty("shenreadDictionaryMirrorBaseUrl").orElse("").get()
+    .trim().trimEnd('/')
+if (dictionaryMirrorBaseUrl.isNotEmpty()) {
+    val uri = URI(dictionaryMirrorBaseUrl)
+    require(
+        uri.scheme == "https" && uri.host != null && uri.userInfo == null && uri.query == null && uri.fragment == null,
+    ) {
+        "shenreadDictionaryMirrorBaseUrl must be an HTTPS directory URL"
+    }
+}
+
 android {
+    buildFeatures.buildConfig = true
     sourceSets.getByName("androidTest").assets.srcDir("../archive/src/androidTest/assets")
     sourceSets.getByName("androidTest").assets.srcDir("../archive/src/androidTest/sharedAssets")
     namespace = "io.shenread.core.data"
@@ -14,6 +27,7 @@ android {
     }
     defaultConfig {
         consumerProguardFiles("consumer-rules.pro")
+        buildConfigField("String", "DICTIONARY_MIRROR_BASE_URL", "\"$dictionaryMirrorBaseUrl\"")
     }
 }
 
