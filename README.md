@@ -32,6 +32,7 @@ corepack pnpm --filter shenread-web build
 - [项目结构与定位入口](docs/PROJECT_STRUCTURE.md)
 - [品牌名称与图标资源](branding/README.md)
 - [开发环境](docs/DEVELOPMENT.md)
+- [Android 手动发版](docs/ANDROID_RELEASE.md)
 - [架构方案](ARCHITECTURE.md)
 - [词库维护](dictionaries/README.md)
 

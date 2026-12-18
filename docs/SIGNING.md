@@ -1,7 +1,7 @@
 # Release 签名
 
 > 本文档记录签名方案的生成方式、参数选择与恢复方法。
-> **口令不存在于任何代码或文档中**，只在本机 `local.properties`。
+> 本地构建使用 `local.properties` 中的签名配置。GitHub 手动发版使用独立环境中的 Actions Secrets。
 
 ## 一、当前方案
 
@@ -78,15 +78,11 @@ Verified using v3 scheme (APK Signature Scheme v3): true
 建议存放：
 
 - [ ] 本地加密压缩包
-- [ ] 私有网盘 / 私有 Git（**不要**放公开仓库）
+- [ ] 受限访问的加密备份
 - [ ] 口令单独记在密码管理器里，与 keystore 分开存放
 
 ## 六、CI 场景
 
-CI 上没有 `local.properties`，此时：
+没有本地签名配置时，Gradle 可以构建未签名的 release APK。GitHub 手动发版在构建完成后使用同一把签名密钥为三份 APK 签名，核验证书指纹和签名方案后才创建 Release 草稿。
 
-- `app/build.gradle.kts` 检测到 keystore 缺失 → **跳过签名配置并打印警告**
-- release 构建仍然成功，只是产出 **unsigned APK**（不能安装）
-
-这是刻意设计：让 CI 的编译验证不被密钥阻止，同时用警告提醒产物不可用。
-若 CI 需要真签名，把 keystore 以 base64 存为 Secret，构建前还原到项目根目录并生成 `local.properties`。
+GitHub 环境、版本号和发布步骤见 [Android 手动发版](ANDROID_RELEASE.md)。
