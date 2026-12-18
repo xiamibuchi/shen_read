@@ -165,6 +165,8 @@ private fun SettingsSectionContent(
 
         SettingsSection.TRANSLATION -> Unit
 
+        SettingsSection.DICTIONARY -> DictionarySettingsSection()
+
         SettingsSection.SOURCES -> {
             SettingsBlock("书源与规则", dividerAfter = false) {
                 SettingsAction("书源管理与导入导出", sources)

@@ -1,11 +1,9 @@
 package io.shenread.feature.reader
 
-import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
 import io.shenread.core.data.dictionary.DictionaryEntry
 import io.shenread.core.data.dictionary.LocalDictionary
 import kotlinx.coroutines.CancellationException
@@ -24,8 +22,7 @@ internal data class DictionaryPopoverState(
 )
 
 @HiltViewModel
-internal class DictionaryPopoverViewModel @Inject constructor(@ApplicationContext context: Context) : ViewModel() {
-    private val repository = LocalDictionary(context)
+internal class DictionaryPopoverViewModel @Inject constructor(private val repository: LocalDictionary) : ViewModel() {
     private val stateValue = MutableStateFlow(DictionaryPopoverState())
     val state = stateValue.asStateFlow()
     private var lookupJob: Job? = null
@@ -34,7 +31,7 @@ internal class DictionaryPopoverViewModel @Inject constructor(@ApplicationContex
     @Suppress("TooGenericExceptionCaught")
     fun lookup(word: String) {
         val current = stateValue.value
-        if (current.word == word && (current.entries != null || lookupJob?.isActive == true)) return
+        if (current.word == word && lookupJob?.isActive == true) return
         lookupJob?.cancel()
         stateValue.value = DictionaryPopoverState(word)
         lookupJob = viewModelScope.launch {

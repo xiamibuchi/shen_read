@@ -2,7 +2,7 @@
 
 当前只维护 **汉汉、汉英、英汉**，日汉已取消。维护方编辑并独立发布，阅读器只读查询。
 
-目录只保留 `data/`、`README.md` 和 `FORMAT.md`。工具所需的许可模板位于 `tools/licenses/`，正式词典的许可随各自数据保存。
+`data/` 保存维护主数据，`seed/` 保留可重建首批 MDX 的 v4 词库。工具所需的许可模板位于 `tools/licenses/`，正式词典的许可随各自数据保存。
 
 ## 保存内容
 
@@ -47,8 +47,14 @@ uv run python tools/dictionary_workspace.py archive --output build/dictionaries/
 
 `retain_final_dictionaries.py` 是从原完整维护目录切换到当前范围的工具：先过滤排除项，再只保留最终条目；重建结果逐字节一致后替换主数据与备份。原来源转换、字段去重及过程清理工具仅用于历史流程，当前维护入口统一使用 `dictionary_workspace.py`。
 
-## 阅读器使用
+## 导出和发布 MDict
 
-每本词典独立安装和更新，暂不抽公共拼音库。建议解压至应用私有目录 `filesDir/dictionaries/<dictionaryId>/<dataVersion>/dictionary.sqlite`，校验散列与 SQLite 后原子切换，使用只读连接。
+阅读器的官方词库是三个独立的 `.mdx` 文件。首次发布可用仓库附带的 `seed/`，内容更新后先使用维护命令生成新版 `.dictpack` 到构建目录，再以 `--source <目录>` 传给导出器。
 
-Android 阅读器已随应用打包三本 v4 词典，首次查词解压校验后在应用内只读查询，具体见 [阅读中查词](../docs/DICTIONARY_LOOKUP.md)。百度、必应保留为用户主动点击的浏览器在线入口。格式测试使用临时生成的自编数据，不在维护目录保存样例或历史资料。
+```powershell
+python tools/export_mdict.py --base-url https://github.com/xiamibuchi/shen_read/releases/download/dictionaries
+```
+
+导出目录为 `build/dictionaries/mdict/`，包含三本 `.mdx`、每本词典的许可 ZIP 和 `index.json`。文件名包含版本号。同一词库和版本发布后固定不变。更新时通过 `--previous-index` 保留已发布版本的散列，使旧版官方 MDX 从本地导入时也能识别。目录索引的 `url` 和 `licenseUrl` 使用公开 HTTPS URL。
+
+默认下载源由 GitHub 的 `dictionaries` Release 提供。把工作流合入默认分支后，首次可手动运行 **Publish MDict dictionaries** 发布 v4。后续要更新维护数据时，从新版词库包导出，先上传版本化的词库及许可，再更新索引。也可以用其他 HTTPS 对象存储托管这些文件。具体安装和查词逻辑见 [阅读中查词](../docs/DICTIONARY_LOOKUP.md)。

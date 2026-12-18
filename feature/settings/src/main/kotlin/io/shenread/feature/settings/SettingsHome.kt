@@ -13,7 +13,11 @@ import androidx.compose.ui.unit.dp
 internal fun SettingsHome(onSection: (SettingsSection) -> Unit) {
     SettingsGroup("界面", listOf(SettingsSection.APPEARANCE), onSection)
     SettingsGroup("隐私", listOf(SettingsSection.PRIVACY), onSection)
-    SettingsGroup("阅读", listOf(SettingsSection.READING, SettingsSection.ALOUD, SettingsSection.TRANSLATION), onSection)
+    SettingsGroup(
+        "阅读",
+        listOf(SettingsSection.READING, SettingsSection.ALOUD, SettingsSection.TRANSLATION, SettingsSection.DICTIONARY),
+        onSection,
+    )
     SettingsGroup(
         "内容管理",
         listOf(SettingsSection.SOURCES, SettingsSection.DOWNLOADS, SettingsSection.STORAGE),

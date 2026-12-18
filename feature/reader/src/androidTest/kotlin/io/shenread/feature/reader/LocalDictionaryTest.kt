@@ -9,12 +9,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import io.shenread.core.data.dictionary.DictionaryEntry
-import io.shenread.core.data.dictionary.LocalDictionary
-import kotlinx.coroutines.runBlocking
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -22,17 +17,6 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class LocalDictionaryTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
-
-    @Test fun bundledDictionariesFindChineseAndEnglishOffline() = runBlocking {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val dictionary = LocalDictionary(context)
-        val chinese = dictionary.lookup("争胜")
-        assertTrue(chinese.any { it.headword == "争胜" && it.senses.any { sense -> "竞争" in sense } })
-
-        val english = dictionary.lookup("book")
-        assertTrue(english.any { it.headword.equals("book", ignoreCase = true) && it.senses.isNotEmpty() })
-        assertEquals(emptyList<Any>(), dictionary.lookup(""))
-    }
 
     @Test fun chineseExamplesShowReadableFormsAndPinyin() {
         val entry = DictionaryEntry(

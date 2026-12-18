@@ -1,0 +1,61 @@
+name: Publish MDict dictionaries
+
+on:
+  workflow_dispatch:
+    inputs:
+      data-version:
+        description: "Version of all three dictionaries (increase when the content changes)"
+        required: true
+        default: "4"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-mdict-dictionaries
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Export and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DATA_VERSION: ${{ inputs.data-version }}
+        run: |
+          set -euo pipefail
+          tag=dictionaries
+          output=build/dictionaries/mdict
+          previous=()
+          if release=$(gh release view "$tag" --json isDraft,assets); then
+            if jq -e '.assets | any(.name == "index.json")' <<< "$release" >/dev/null; then
+              gh release download "$tag" --pattern index.json --output previous-index.json
+              previous=(--previous-index previous-index.json)
+            fi
+          else
+            gh release create "$tag" --target "$GITHUB_SHA" --title "神羊阅读官方词典" \
+              --notes "独立 MDict 词典及来源许可。" --draft --latest=false
+            release='{"isDraft":true,"assets":[]}'
+          fi
+          python tools/export_mdict.py --data-version "$DATA_VERSION" --output "$output" \
+            --base-url "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag" "${previous[@]}"
+          for asset in "$output"/*.mdx "$output"/*-licenses.zip; do
+            name=$(basename "$asset")
+            if jq -e --arg name "$name" '.assets | any(.name == $name)' <<< "$release" >/dev/null; then
+              remote=$(mktemp)
+              gh release download "$tag" --pattern "$name" --output "$remote" --clobber
+              cmp "$asset" "$remote"
+              rm "$remote"
+            else
+              gh release upload "$tag" "$asset"
+            fi
+          done
+          gh release upload "$tag" "$output/index.json" --clobber
+          if jq -e .isDraft <<< "$release" >/dev/null; then
+            gh release edit "$tag" --draft=false --latest=false
+          fi

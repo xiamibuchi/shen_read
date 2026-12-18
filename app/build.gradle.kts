@@ -49,6 +49,17 @@ android {
         testInstrumentationRunner = "io.shenread.app.HiltTestRunner"
     }
 
+    if (providers.gradleProperty("splitAbis").orNull == "true") {
+        defaultConfig.ndk.abiFilters.clear()
+        packaging.jniLibs.excludes.addAll(listOf("**/armeabi-v7a/*.so", "**/x86/*.so"))
+        splits.abi {
+            isEnable = true
+            reset()
+            include(*BuildConfig.SUPPORTED_ABIS.toTypedArray())
+            isUniversalApk = true
+        }
+    }
+
     signingConfigs {
         if (releaseKeystore != null) {
             create("release") {

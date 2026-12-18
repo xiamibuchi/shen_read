@@ -2,7 +2,7 @@
 
 最终维护工作区位于 `dictionaries/data/`，只保留三本最终词典，使用每行仅含 `entry` 的 JSONL.gz 记录，不再保存审核或排除标记；由 `dictionary_workspace.py` 投影为本文的 Basic Dictionary 条目并生成独立 SQLite/`.dictpack`。维护工作区不是可直接交给 `dictionary_pack.py` 的未封装源目录，详见 [README.md](README.md)。
 
-状态：当前维护汉汉、汉英、英汉三本最终词典，运行端安装器尚未接入。
+状态：当前维护汉汉、汉英、英汉三本最终词典，本文的 .dictpack 用于维护和导出。Android 安装与下载使用 MDict，见 [词典发布](README.md#导出和发布-mdict)。
 
 ## 1. 三层格式
 
