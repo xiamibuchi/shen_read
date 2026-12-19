@@ -50,8 +50,46 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Build arm64, x86_64 and universal APKs
         run: ./gradlew :app:assembleRelease -PsplitAbis=true --stacktrace
-      - name: Install Android signing tools
-        run: sdkmanager --install 'build-tools;36.0.0'
+      - name: Locate Android signing tools
+        id: signing-tools
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [[ -z "$sdk" || ! -d "$sdk/build-tools" ]]; then
+            echo "::error::Android SDK build-tools directory not found"
+            exit 1
+          fi
+          usable() {
+            [[ -x "$1/aapt2" && -x "$1/zipalign" && -f "$1/lib/apksigner.jar" ]]
+          }
+          pinned="$sdk/build-tools/36.0.0"
+          for directory in "$pinned" "$sdk"/build-tools/*; do
+            version="${directory##*/}"
+            if [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] &&
+                (( ${version%%.*} >= 36 )) && usable "$directory"; then
+              printf 'path=%s\n' "$directory" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          manager="$(command -v sdkmanager || true)"
+          if [[ -z "$manager" ]]; then
+            for candidate in "$sdk/cmdline-tools/latest/bin/sdkmanager" "$sdk"/cmdline-tools/*/bin/sdkmanager; do
+              if [[ -x "$candidate" ]]; then
+                manager="$candidate"
+                break
+              fi
+            done
+          fi
+          if [[ -z "$manager" ]]; then
+            echo "::error::No compatible Android build-tools or SDK manager found"
+            exit 1
+          fi
+          "$manager" --sdk_root="$sdk" --install 'build-tools;36.0.0'
+          if ! usable "$pinned"; then
+            echo "::error::Android signing tools are incomplete"
+            exit 1
+          fi
+          printf 'path=%s\n' "$pinned" >> "$GITHUB_OUTPUT"
       - name: Sign and verify release APKs
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -59,10 +97,11 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           ANDROID_SIGNING_CERT_SHA256: ${{ vars.ANDROID_SIGNING_CERT_SHA256 }}
+          ANDROID_SIGNING_TOOLS: ${{ steps.signing-tools.outputs.path }}
         run: |
           python tools/android_release.py sign \
             --packages app/build/outputs/apk/release \
-            --build-tools "$ANDROID_HOME/build-tools/36.0.0" \
+            --build-tools "$ANDROID_SIGNING_TOOLS" \
             --output "$RUNNER_TEMP/shenread-release"
       - name: Create GitHub Release draft
         env:
