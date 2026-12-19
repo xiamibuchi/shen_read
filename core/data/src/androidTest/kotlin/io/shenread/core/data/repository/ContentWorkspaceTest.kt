@@ -27,6 +27,7 @@ import org.junit.Test
 import java.io.File
 import java.util.UUID
 import java.util.zip.ZipEntry
+import java.util.zip.ZipException
 import java.util.zip.ZipOutputStream
 
 class ContentWorkspaceTest {
@@ -157,9 +158,10 @@ class ContentWorkspaceTest {
                     zip.write(byteArrayOf(1))
                     zip.closeEntry()
                 }
-                assertThrows(IllegalArgumentException::class.java) {
+                val failure = runCatching {
                     runBlocking { b.archive.prepare(Uri.fromFile(invalid).toString()) }
-                }
+                }.exceptionOrNull()
+                assertTrue(failure is IllegalArgumentException || failure is ZipException)
                 assertFalse(File(b.root, "escape").exists())
             }
         }

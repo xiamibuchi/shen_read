@@ -78,6 +78,8 @@ corepack --version
 
 其他界面和交互变更使用对应设备测试或专项验收；多端同步与局域网按专题文档运行专项脚本。设备验收需要准备对应模拟器或设备。CI 还包含 instrumented 测试和 APK ABI 校验，以上命令并不代表完整 CI。
 
+EPUB 连续阅读的常规回归由 `EpubFlowCompatibilityTest`、`ContinuousReadingWorkflowTest` 和 `ReaderPageTurnWorkflowTest` 等覆盖。CI 在单台模拟器上顺序执行各模块设备测试，并上传测试结果和报告。
+
 ### 前端工作区
 
 根目录的 [package.json](../package.json) 固定 pnpm 版本，[pnpm-workspace.yaml](../pnpm-workspace.yaml) 登记三个前端包；它们共用 [pnpm-lock.yaml](../pnpm-lock.yaml)。需要独立开发或测试前端时，从仓库根目录执行：

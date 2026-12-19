@@ -1,8 +1,10 @@
 package io.shenread.core.data.repository
 
+import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.shenread.core.data.localbook.LocalTextFiles
 import io.shenread.core.database.ShenReadDatabase
 import io.shenread.core.database.entity.BookChapterEntity
 import io.shenread.core.database.entity.BookEntity
@@ -19,16 +21,23 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class BookshelfProgressTest {
+    private val context = ApplicationProvider.getApplicationContext<Context>()
     private val database = Room.inMemoryDatabaseBuilder(
-        ApplicationProvider.getApplicationContext(),
+        context,
         ShenReadDatabase::class.java,
     ).build()
+    private val publications = ManagedLocalPublicationRepository(
+        context,
+        database,
+        ManagedLocalBookRepository(context, database, LocalTextFiles(context), Dispatchers.IO),
+        Dispatchers.IO,
+    )
     private val books = OfflineFirstBookRepository(
         database.bookDao(),
         Dispatchers.IO,
         database,
         javax.inject.Provider { error("unused") },
-        javax.inject.Provider { error("unused") },
+        javax.inject.Provider { publications },
     )
     private val book = BookEntity("book", "书", "作者", "loc_book:pdf", null, null, 0, 3, "重复", 1L, 0L)
 

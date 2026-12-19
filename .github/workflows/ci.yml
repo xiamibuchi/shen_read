@@ -119,9 +119,19 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          script: |
-            ./gradlew connectedDebugAndroidTest -x :app:connectedDebugAndroidTest
-            ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notAnnotation=io.shenread.app.SpecialDeviceTest
+          script: >-
+            status=0;
+            ./gradlew connectedDebugAndroidTest -x :app:connectedDebugAndroidTest --no-parallel --max-workers=1 --continue || status=$?;
+            ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notAnnotation=io.shenread.app.SpecialDeviceTest --no-parallel --max-workers=1 || status=$?;
+            exit "$status"
+      - name: Upload instrumented test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: instrumented-x86_64-reports
+          path: |
+            **/build/outputs/androidTest-results/connected/
+            **/build/reports/androidTests/connected/
 
   # ── 双 ABI 产物：arm64-v8a + x86_64 ──
   assemble:

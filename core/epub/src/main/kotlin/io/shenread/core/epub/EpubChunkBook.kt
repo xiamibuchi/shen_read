@@ -321,7 +321,7 @@ internal class EpubChunkBook(cacheRoot: File, private val source: File, private 
         /** Active renderers retain their leased chunks until close; no deleted book is reopened to clean them. */
         internal fun removeOwner(cacheRoot: File, owner: String) = synchronized(LOCK) {
             val prefix = readingOwnerPrefix(owner)
-            File(cacheRoot, EPUB_CHUNK_CACHE_VERSION).listFiles().orEmpty()
+            chunkFolders(cacheRoot)
                 .filter { it.isDirectory && (it.name.startsWith(prefix) || it.name.matches(Regex("[a-f0-9]{64}"))) }
                 .forEach { folder ->
                     if (folder.absolutePath in leases) {
@@ -333,7 +333,7 @@ internal class EpubChunkBook(cacheRoot: File, private val source: File, private 
         }
         internal fun retainOwners(cacheRoot: File, owners: Set<String>) = synchronized(LOCK) {
             val prefixes = owners.map(::readingOwnerPrefix).toSet()
-            File(cacheRoot, EPUB_CHUNK_CACHE_VERSION).listFiles().orEmpty()
+            chunkFolders(cacheRoot)
                 .filter {
                     it.isDirectory && !it.name.startsWith(".evict-") &&
                         it.name.substringBefore('-') + "-" !in prefixes
@@ -346,6 +346,11 @@ internal class EpubChunkBook(cacheRoot: File, private val source: File, private 
                     }
                 }
         }
+
+        private fun chunkFolders(cacheRoot: File) =
+            sequenceOf("epub-chunks-v2", EPUB_CHUNK_CACHE_VERSION).flatMap { version ->
+                File(cacheRoot, version).listFiles().orEmpty().asSequence()
+            }
         const val MIN_RESOURCE_BYTES = 256L * 1024
         const val MAX_INDEX_BYTES = 24L * 1024 * 1024
         const val MAX_NODES = 200_000
