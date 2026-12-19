@@ -48,6 +48,6 @@ git push -u origin HEAD
 
 ## CI
 
-面向 `main` 的 PR 和 `main` 上的推送会运行格式检查、静态分析、架构测试、Android 和 JVM 单测、x86_64 模拟器测试、APK ABI 校验，以及网页和编辑器的构建或测试。词典格式检查按改动路径触发，词典发布通过单独的手动工作流运行。
+面向 `main` 的 PR 和 `main` 上的推送会运行格式检查、静态分析、架构测试、Android 和 JVM 单测、APK ABI 校验，以及网页和编辑器的构建或测试。x86_64 模拟器测试通过 GitHub Actions 的 **Android emulator tests** 工作流手动运行。词典格式检查按改动路径触发，词典发布通过单独的手动工作流运行。
 
 仓库维护者可以在 GitHub 为 `main` 配置 ruleset，要求通过 PR 合并，并将常驻的 CI 检查设为必需状态检查。词典格式检查按路径运行，适合在相关 PR 中核对结果。

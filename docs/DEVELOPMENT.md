@@ -76,9 +76,9 @@ corepack --version
 专项测试默认把产物写入 `build/acceptance/`，可用 `DEV_ARTIFACT_DIR` 和 `DEV_TMP_DIR` 指定本地目录。真机访问 WebDAV 测试服务时，用 `-Endpoint` 指定真机可访问的地址。默认的 `10.0.2.2` 用于 Android 模拟器。
 
 
-其他界面和交互变更使用对应设备测试或专项验收；多端同步与局域网按专题文档运行专项脚本。设备验收需要准备对应模拟器或设备。CI 还包含 instrumented 测试和 APK ABI 校验，以上命令并不代表完整 CI。
+其他界面和交互变更使用对应设备测试或专项验收；多端同步与局域网按专题文档运行专项脚本。设备验收需要准备对应模拟器或设备。常规 CI 包含 APK ABI 校验。GitHub 模拟器测试通过独立的手动工作流运行。
 
-EPUB 连续阅读的常规回归由 `EpubFlowCompatibilityTest`、`ContinuousReadingWorkflowTest` 和 `ReaderPageTurnWorkflowTest` 等覆盖。CI 在单台模拟器上顺序执行各模块设备测试，并上传测试结果和报告。
+EPUB 连续阅读的常规回归由 `EpubFlowCompatibilityTest`、`ContinuousReadingWorkflowTest` 和 `ReaderPageTurnWorkflowTest` 等覆盖。需要在 GitHub 上验收时，进入 Actions → **Android emulator tests** → Run workflow，选择要验证的分支。该工作流在单台模拟器上顺序执行各模块设备测试，并上传测试结果和报告。
 
 ### 前端工作区
 
