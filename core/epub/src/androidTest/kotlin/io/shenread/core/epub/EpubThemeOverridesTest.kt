@@ -75,7 +75,10 @@ class EpubThemeOverridesTest {
     }
 
     @Test fun scaledTextAndEmParagraphSpacingUseOneFontConversion() = withPage { view ->
-        evaluate(view, EpubThemeOverrides.script(ReaderSettings(textSizeSp = 20f), textScale = 1.5f))
+        evaluate(
+            view,
+            EpubThemeOverrides.script(ReaderSettings(textSizeSp = 20f, paragraphSpacingEm = 1.5f), textScale = 1.5f),
+        )
         val result = styles(view)
         assertEquals(30.0 * 9 / 16, result.getString("cardSize").removeSuffix("px").toDouble(), .01)
         assertEquals("45px", result.getString("after"))

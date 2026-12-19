@@ -84,13 +84,20 @@ class ManagedPublicationTest {
         val first = File(cacheRoot, deletedPrefix + "a".repeat(64) + ".cache").apply { writeText("old revision") }
         val edited = File(cacheRoot, deletedPrefix + "b".repeat(64) + ".cache").apply { writeText("new revision") }
         val other = File(cacheRoot, keptPrefix + "c".repeat(64) + ".cache").apply { writeText("keep") }
-        val chunks = File(context.cacheDir, "epub-chunks-v2/" + deletedPrefix + "d".repeat(64)).apply { mkdirs() }
-        File(chunks, "index.bin").writeText("disposable chunks")
+        val versions = listOf("epub-chunks-v2", "epub-chunks-v3")
+        fun chunks(prefix: String) = versions.map { version ->
+            File(context.cacheDir, "$version/" + prefix + "d".repeat(64)).apply { mkdirs() }.also {
+                File(it, "index.bin").writeText("disposable chunks")
+            }
+        }
+        val deletedChunks = chunks(deletedPrefix)
+        val keptChunks = chunks(keptPrefix)
         database.bookDao().deleteByUrl(deleted.value)
         repository.removeOrphans()
         assertFalse(first.exists())
         assertFalse(edited.exists())
-        assertFalse(chunks.exists())
+        assertTrue(deletedChunks.none { it.exists() })
+        assertTrue(keptChunks.all { File(it, "index.bin").isFile })
         assertEquals("keep", other.readText())
         assertNotNull(database.localPublicationDao().get(kept.value))
         assertTrue(File(owner(kept)).isDirectory)

@@ -8,9 +8,5 @@
             android:name="io.shenread.core.epub.FlowCompatibilityActivity"
             android:exported="true"
             android:theme="@style/Theme.AppCompat.Light.NoActionBar" />
-        <activity
-            android:name="io.shenread.core.epub.SingleNavigatorProbeActivity"
-            android:exported="true"
-            android:theme="@style/Theme.AppCompat.Light.NoActionBar" />
     </application>
 </manifest>

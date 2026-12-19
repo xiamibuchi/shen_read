@@ -594,8 +594,19 @@ class ReaderPageTurnWorkflowTest {
             activity.recreate()
             ready()
             assertEquals(progression(saved), progression(position(deps, id)), .01)
-            compose.onNodeWithTag("epub-continuous-ready").performScrollToIndex(1)
-            tapButton(activity, "下一页")
+            val session = epubFlowSession(activity)
+            activity.onActivity {
+                assertTrue(
+                    session.go(EpubLocation("OEBPS/ch1.xhtml", fragments = listOf("p100"), cssSelector = "#p100")),
+                )
+            }
+            await("连续阅读章尾定位未完成", activity) { position(deps, id).epub?.cssSelector == "#p100" }
+            ready()
+            repeat(2) {
+                swipe(activity, webState(activity).bounds, .8f, .2f)
+                compose.waitForIdle()
+                SystemClock.sleep(500)
+            }
             await("连续列表未进入下一章", activity) { position(deps, id).chapterIndex == 1 }
         }
     }
