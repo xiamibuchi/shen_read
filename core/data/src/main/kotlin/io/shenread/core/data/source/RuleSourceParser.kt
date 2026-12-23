@@ -557,43 +557,47 @@ class RuleSourceParser @Inject constructor(
             if (firstPage == null) firstPage = engine.fork()
         }
         if (parts.isEmpty()) return ParsedSourceContent(null)
-        val body = when (type) {
-            BookType.TEXT -> {
-                val joined = (parts + extras).joinToString(NEWLINE)
-                val text = rule.replaceRegex?.takeIf(String::isNotBlank)?.let {
-                    engine.fork(joined).getString(it)
-                } ?: joined
-                ChapterBody.Text(text)
-            }
-
-            BookType.IMAGE -> parts.takeIf { it.isNotEmpty() }?.let { ChapterBody.Images(it) }
-
-            BookType.FILE -> ChapterBody.File(parts.first())
-
-            BookType.AUDIO -> mediaBody(
-                source,
-                engine,
-                parts.first(),
-                video = false,
-                lyric = extras.joinToString(NEWLINE).ifBlank {
-                    null
-                },
-            )
-
-            BookType.VIDEO -> mediaBody(
-                source,
-                engine,
-                parts.first(),
-                video = true,
-                danmaku = extras.joinToString(NEWLINE).ifBlank {
-                    null
-                },
-            )
-        }
+        val body = assembleContentBody(source, engine, rule, type, parts, extras)
         val title = rule.title?.takeIf(String::isNotBlank)?.let {
             firstPage?.fork()?.getString(it)?.trim()?.ifBlank { null }
         }
         return ParsedSourceContent(body, title)
+    }
+
+    private fun assembleContentBody(
+        source: BookSource,
+        engine: SourceEngine,
+        rule: BookSource.ContentRule,
+        type: BookType,
+        parts: List<String>,
+        extras: List<String>,
+    ): ChapterBody = when (type) {
+        BookType.TEXT -> {
+            val joined = (parts + extras).joinToString(NEWLINE)
+            val text =
+                rule.replaceRegex?.takeIf(String::isNotBlank)?.let { engine.fork(joined).getString(it) } ?: joined
+            ChapterBody.Text(text)
+        }
+
+        BookType.IMAGE -> ChapterBody.Images(parts)
+
+        BookType.FILE -> ChapterBody.File(parts.first())
+
+        BookType.AUDIO -> mediaBody(
+            source,
+            engine,
+            parts.first(),
+            video = false,
+            lyric = extras.joinToString(NEWLINE).ifBlank { null },
+        )
+
+        BookType.VIDEO -> mediaBody(
+            source,
+            engine,
+            parts.first(),
+            video = true,
+            danmaku = extras.joinToString(NEWLINE).ifBlank { null },
+        )
     }
 
     private fun mediaBody(

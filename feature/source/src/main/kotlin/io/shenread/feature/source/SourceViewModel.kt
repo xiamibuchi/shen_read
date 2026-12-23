@@ -462,4 +462,3 @@ class SourceViewModel @Inject constructor(
 }
 
 data class SourceEditor(val url: String, val json: String, val creating: Boolean = false)
-

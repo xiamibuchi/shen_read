@@ -248,4 +248,3 @@ private fun ImportRowCheck(item: SourceImportItem, check: SourceCheckResult?) {
         }
     }
 }
-

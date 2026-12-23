@@ -41,4 +41,3 @@ class SourceMoreMenuTest {
         assertEquals(1, exports)
     }
 }
-

@@ -16,4 +16,3 @@ class SourceImportEncodingTest {
         assertEquals(json, decodeSourceImportText(json.toByteArray(charset("GBK"))))
     }
 }
-

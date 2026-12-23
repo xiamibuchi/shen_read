@@ -281,4 +281,3 @@ private fun SourceDebugDialog(vm: SourceToolsViewModel) {
 private fun ToolInput(label: String, value: String, enabled: Boolean, onChange: (String) -> Unit) {
     FilledTextField(value, onChange, hint = label, enabled = enabled, modifier = Modifier.fillMaxWidth())
 }
-

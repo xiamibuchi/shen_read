@@ -242,4 +242,3 @@ internal fun formatCheck(result: SourceCheckResult): String =
     "${result.name} · ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(result.checkedAt))}\n" +
         result.verdict?.let { "校验结论 · ${it.label}\n" }.orEmpty() +
         result.results.joinToString("\n") { "${it.stage.label} · ${it.status} · ${it.elapsedMs}ms\n${it.detail}" }
-
