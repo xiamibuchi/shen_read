@@ -108,6 +108,7 @@ data class BookSource(
         val lastChapter: String? = null,
         val wordCount: String? = null,
         val checkKeyWord: String? = null,
+        val bookType: String? = null,
     )
 
     data class BookInfoRule(
@@ -122,6 +123,7 @@ data class BookSource(
         val wordCount: String? = null,
         val downloadUrls: String? = null,
         val init: String? = null,
+        val bookType: String? = null,
     )
 
     /** 发现页规则。条目结构与搜索一致，但列表来自 `exploreUrl` 而不是关键词。 */
@@ -135,6 +137,7 @@ data class BookSource(
         val kind: String? = null,
         val lastChapter: String? = null,
         val wordCount: String? = null,
+        val bookType: String? = null,
     )
 
     data class TocRule(
@@ -191,4 +194,3 @@ data class TocChapter(
     val isPay: Boolean = false,
     val updateTime: String? = null,
 )
-
