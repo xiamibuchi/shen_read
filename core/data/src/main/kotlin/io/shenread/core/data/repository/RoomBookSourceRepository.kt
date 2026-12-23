@@ -544,4 +544,3 @@ class RoomBookSourceRepository @Inject constructor(
         private const val DEFAULT_RESPONSE_TIME_MS = 180_000L
     }
 }
-

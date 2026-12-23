@@ -187,4 +187,3 @@ class SourceAdvancedManagementTest {
         "ruleContent":{"content":"id.content@text"}
     }"""
 }
-

@@ -324,4 +324,3 @@ class BookSourceImportTest {
         assertThat(repository.getSource(url)?.header).isEqualTo("""{"UA":"x"}""")
     }
 }
-

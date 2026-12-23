@@ -198,4 +198,3 @@ class SourceImportManager @Inject constructor(
         const val FIELD_SAMPLE = 140
     }
 }
-

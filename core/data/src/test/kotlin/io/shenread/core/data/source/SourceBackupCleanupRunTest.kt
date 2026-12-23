@@ -179,4 +179,3 @@ class SourceBackupCleanupRunTest {
         const val BYTE_ORDER_MARK = 0xFEFF
     }
 }
-

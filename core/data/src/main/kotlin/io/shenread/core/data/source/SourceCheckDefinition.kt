@@ -44,4 +44,3 @@ private fun canonicalDefinition(value: JsonElement): JsonElement = when {
 
     else -> value
 }
-

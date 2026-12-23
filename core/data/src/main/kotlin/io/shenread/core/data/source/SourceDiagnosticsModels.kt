@@ -98,4 +98,3 @@ fun SourceCheckResult.summary(): SourceCheckSummary {
         sourceRevision = sourceRevision,
     )
 }
-

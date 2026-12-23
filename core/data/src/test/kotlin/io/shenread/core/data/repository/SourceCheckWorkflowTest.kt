@@ -248,4 +248,3 @@ class SourceCheckWorkflowTest {
         assertThat(checked.copy(sourceFingerprint = null).isCurrent(original)).isFalse()
     }
 }
-

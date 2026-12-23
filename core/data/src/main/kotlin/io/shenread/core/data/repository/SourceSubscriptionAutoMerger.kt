@@ -99,4 +99,3 @@ internal fun planSourceSubscriptionMerge(
     }
     return SourceSubscriptionMergePlan(applied, pending, changed)
 }
-

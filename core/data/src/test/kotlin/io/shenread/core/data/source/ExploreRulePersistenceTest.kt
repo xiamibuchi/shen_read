@@ -111,4 +111,3 @@ class ExploreRulePersistenceTest {
         assertThat(exported).contains("class.item")
     }
 }
-
