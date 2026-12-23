@@ -6,15 +6,26 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.shenread.core.contracts.repository.BookSourceRepository
 import io.shenread.core.contracts.repository.BookSourceState
-import io.shenread.core.contracts.repository.PrivacyRepository
 import io.shenread.core.contracts.source.RemoteSourceFetcher
+import io.shenread.core.data.repository.RoomBookSourceRepository
 import io.shenread.core.data.repository.SourceImportItem
 import io.shenread.core.data.repository.SourceImportManager
 import io.shenread.core.data.repository.SourceImportOptions
+import io.shenread.core.data.repository.SourceSessionRepository
 import io.shenread.core.data.repository.SourceSubscriptionRepository
+import io.shenread.core.data.source.SourceCheckOptions
+import io.shenread.core.data.source.SourceCheckResult
+import io.shenread.core.data.source.SourceCleanupVerdict
+import io.shenread.core.data.source.isCurrent
+import io.shenread.core.data.source.summary
 import io.shenread.core.domain.share.ShareLinkParser
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -25,9 +36,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
+@Suppress("TooManyFunctions") // Screen actions share operation state and the current import preview.
 class SourceViewModel @Inject constructor(
     private val repository: BookSourceRepository,
     private val remote: RemoteSourceFetcher,
@@ -35,15 +48,19 @@ class SourceViewModel @Inject constructor(
     private val importManager: SourceImportManager,
     private val listPreferences: SourceListPreferences,
     private val diagnostics: io.shenread.core.data.repository.SourceDiagnosticsRepository,
+    private val sessions: SourceSessionRepository,
     savedStateHandle: SavedStateHandle,
-    privacy: PrivacyRepository,
 ) : ViewModel() {
-    val hiddenSources = privacy.hiddenSources.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val management = SourceManagementState(savedStateHandle)
     val listOptions = listPreferences.options
     fun setListOptions(options: SourceListOptions) = listPreferences.save(options)
     private val _preview = MutableStateFlow<List<SourceImportItem>?>(null)
     val preview = _preview.asStateFlow()
+    private val _importChecks = MutableStateFlow<Map<Int, SourceCheckResult>>(emptyMap())
+    val importChecks = _importChecks.asStateFlow()
+    private val _importCheckTotal = MutableStateFlow(0)
+    val importCheckTotal = _importCheckTotal.asStateFlow()
+    private var operationJob: Job? = null
     private val subscriptionQueue = java.util.ArrayDeque<String>()
     private var previewSubscription: String? = null
     private var previewSubscriptionPayload: String? = null
@@ -65,9 +82,15 @@ class SourceViewModel @Inject constructor(
         nextSubscriptionPreview()
     }
 
-    fun confirmImport(selected: Set<Int>, options: SourceImportOptions) = perform {
+    fun confirmImport(selected: Set<Int>, options: SourceImportOptions, keepFailed: Boolean = false) = perform {
         val items = _preview.value ?: return@perform
-        val result = importManager.commit(items, selected, options)
+        val failed = if (keepFailed) {
+            _importChecks.value.filterValues { it.verdict == SourceCleanupVerdict.UNUSABLE }.keys
+        } else {
+            emptySet()
+        }
+        val result = importManager.save(items, selected, options, failed)
+        attachImportCheckRevisions(items, selected + failed)
         _preview.value = null
         previewSubscription?.let { url ->
             previewSubscriptionPayload?.let { payload ->
@@ -82,6 +105,54 @@ class SourceViewModel @Inject constructor(
         }
         _events.send(SourceEvent.Imported(result.imported, result.skipped, result.failures))
         nextSubscriptionPreview()
+    }
+
+    fun checkImport(selected: Set<Int>) {
+        val items = _preview.value?.filter { it.index in selected && it.error == null }.orEmpty()
+        if (_busy.value || items.isEmpty()) return
+        val pending = items.filterNot { it.index in _importChecks.value }
+        if (pending.isEmpty()) return
+        _importCheckTotal.value = pending.size + _importChecks.value.size
+        perform {
+            val options = SourceCheckOptions(cleanup = true)
+            pending.chunked(IMPORT_CHECK_WORKERS).forEach { batch ->
+                coroutineScope {
+                    batch.map { item ->
+                        async {
+                            val source = withContext(Dispatchers.IO) {
+                                RoomBookSourceRepository.parseSourceDefinition(item.json).copy(localRevision = null)
+                            }
+                            val result = diagnostics.checkDefinition(source, options)
+                            withContext(Dispatchers.IO) {
+                                sessions.saveCheckResult(result)
+                                sessions.saveCheck(item.url, formatCheck(result))
+                            }
+                            _importChecks.value = _importChecks.value + (item.index to result)
+                        }
+                    }.awaitAll()
+                }
+            }
+        }
+    }
+
+    fun stopImportCheck() {
+        if (_importCheckTotal.value > _importChecks.value.size) operationJob?.cancel()
+    }
+
+    private suspend fun attachImportCheckRevisions(items: List<SourceImportItem>, selected: Set<Int>) =
+        withContext(Dispatchers.IO) {
+            items.filter { it.index in selected }.forEach { item ->
+                val check = _importChecks.value[item.index] ?: return@forEach
+                val source = repository.getSource(item.url) ?: return@forEach
+                if (check.summary().isCurrent(source)) {
+                    sessions.saveCheckResult(check.copy(sourceRevision = source.localRevision))
+                }
+            }
+        }
+
+    private fun clearImportChecks() {
+        _importChecks.value = emptyMap()
+        _importCheckTotal.value = 0
     }
 
     private suspend fun nextSubscriptionPreview() {
@@ -99,6 +170,7 @@ class SourceViewModel @Inject constructor(
                 previewSubscription = url
                 previewSubscriptionPayload = candidate.first
                 _previewOrigin.value = url
+                clearImportChecks()
                 _preview.value = candidate.second
                 return
             }
@@ -121,6 +193,7 @@ class SourceViewModel @Inject constructor(
         previewSubscription = url
         previewSubscriptionPayload = candidate.json
         _previewOrigin.value = url
+        clearImportChecks()
         _preview.value = items
     }
     private val _busy = MutableStateFlow(false)
@@ -255,7 +328,7 @@ class SourceViewModel @Inject constructor(
         if (_busy.value) return
         _busy.value = true
         _operationError.value = null
-        viewModelScope.launch {
+        operationJob = viewModelScope.launch {
             try {
                 action()
             } catch (error: CancellationException) {
@@ -303,6 +376,7 @@ class SourceViewModel @Inject constructor(
         perform {
             previewSubscription = null
             _previewOrigin.value = null
+            clearImportChecks()
             _preview.value = importManager.preview(json)
         }
     }
@@ -326,6 +400,7 @@ class SourceViewModel @Inject constructor(
             }
             previewSubscription = null
             _previewOrigin.value = null
+            clearImportChecks()
             _preview.value = importManager.preview(json)
         }
     }
@@ -333,6 +408,18 @@ class SourceViewModel @Inject constructor(
     /** 供 UI 层上报自身错误（如读文件失败），复用同一条事件通道。 */
     fun reportError(message: String) {
         viewModelScope.launch { _events.send(SourceEvent.Message(message)) }
+    }
+
+    fun importCheckedAddresses(text: String) = perform {
+        val added = withContext(Dispatchers.IO) {
+            val addresses = text.removePrefix("\uFEFF").lineSequence().map(String::trim)
+                .filter(String::isNotBlank).toSet()
+            require(addresses.isNotEmpty() && addresses.none { it.startsWith('[') || it.startsWith('{') }) {
+                "请选择已校验地址清单，每行一个书源地址"
+            }
+            sessions.addCheckedAddresses(addresses)
+        }
+        _events.send(SourceEvent.Message("新增 $added 个已校验地址，后续导入默认跳过"))
     }
 
     fun setEnabled(sourceUrl: String, enabled: Boolean) = setEnabled(setOf(sourceUrl), enabled)
@@ -347,10 +434,30 @@ class SourceViewModel @Inject constructor(
         _exported.send(json)
     }
 
+    fun exportValid(urls: Set<String>? = null) = perform {
+        val checks = sessions.checkStates.value
+        val rows = (uiState.value as? SourceUiState.Ready)?.sources.orEmpty()
+        val approved = withContext(Dispatchers.IO) {
+            rows.filter { !it.removed && (urls == null || it.source.url in urls) }.mapNotNull { row ->
+                val check = checks[row.source.url]?.takeIf { it.verdict == SourceCleanupVerdict.USABLE }
+                    ?: return@mapNotNull null
+                repository.getSource(row.source.url)?.takeIf(check::isCurrent)?.url
+            }.toSet()
+        }
+        require(approved.isNotEmpty()) { "没有通过清理校验的书源" }
+        _exported.send(repository.exportSelected(approved))
+    }
+
+    fun setRemoved(urls: Set<String>, removed: Boolean) = perform {
+        importManager.setRemoved(urls, removed)
+        management.exit()
+    }
+
     fun delete(sourceUrl: String) = delete(setOf(sourceUrl))
 
     private companion object {
         const val FIVE_SECONDS = 5_000L
+        const val IMPORT_CHECK_WORKERS = 4
     }
 }
 

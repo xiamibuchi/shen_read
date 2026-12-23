@@ -8,12 +8,13 @@ import io.shenread.core.database.entity.BookSourceEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
+@Suppress("TooManyFunctions") // Keep import, removal and recovery in the same Room transaction boundary.
 interface BookSourceDao {
     @Query(
         """
         SELECT source_url AS url, name, COALESCE(group_name, '') AS groupName, enabled FROM book_sources
-        WHERE :query = '' OR instr(lower(name), lower(:query)) > 0
-          OR instr(lower(source_url), lower(:query)) > 0 OR instr(lower(COALESCE(group_name, '')), lower(:query)) > 0
+        WHERE removed = 0 AND (:query = '' OR instr(lower(name), lower(:query)) > 0
+          OR instr(lower(source_url), lower(:query)) > 0 OR instr(lower(COALESCE(group_name, '')), lower(:query)) > 0)
         ORDER BY name COLLATE NOCASE, source_url LIMIT :limit OFFSET :offset
     """,
     )
@@ -21,8 +22,8 @@ interface BookSourceDao {
 
     @Query(
         """
-        SELECT COUNT(*) FROM book_sources WHERE :query = '' OR instr(lower(name), lower(:query)) > 0
-          OR instr(lower(source_url), lower(:query)) > 0 OR instr(lower(COALESCE(group_name, '')), lower(:query)) > 0
+        SELECT COUNT(*) FROM book_sources WHERE removed = 0 AND (:query = '' OR instr(lower(name), lower(:query)) > 0
+          OR instr(lower(source_url), lower(:query)) > 0 OR instr(lower(COALESCE(group_name, '')), lower(:query)) > 0)
     """,
     )
     suspend fun managementCount(query: String): Int
@@ -30,11 +31,11 @@ interface BookSourceDao {
     @Query(
         """
         WITH source_meta AS (
-            SELECT source_url, name, group_name, enabled, explore_url,
+            SELECT source_url, name, group_name, enabled, removed, explore_url, updated_at,
                    CASE WHEN json_valid(raw_json) THEN raw_json ELSE NULL END AS doc
-            FROM book_sources WHERE :includeDisabled OR enabled = 1
+            FROM book_sources WHERE :includeDisabled OR (enabled = 1 AND removed = 0)
         )
-        SELECT source_url AS url, name, enabled,
+        SELECT source_url AS url, name, (enabled AND NOT removed) AS enabled, removed, updated_at AS updatedAt,
                COALESCE(group_name, json_extract(doc, '$.bookSourceGroup')) AS groupName,
                CASE WHEN length(trim(explore_url)) > 0 THEN 1 ELSE 0 END AS hasExplore,
                CASE WHEN length(trim(json_extract(doc, '$.loginUrl'))) > 0 THEN 1 ELSE 0 END AS hasLogin,
@@ -58,12 +59,18 @@ interface BookSourceDao {
     @Query("SELECT enabled FROM book_sources WHERE source_url = :sourceUrl")
     suspend fun getEnabled(sourceUrl: String): Boolean?
 
-    @Query("UPDATE book_sources SET enabled = :enabled WHERE source_url = :sourceUrl")
+    @Query("UPDATE book_sources SET enabled = :enabled WHERE source_url = :sourceUrl AND removed = 0")
     suspend fun updateEnabled(sourceUrl: String, enabled: Boolean)
+
+    @Query("UPDATE book_sources SET removed = :removed WHERE source_url = :sourceUrl")
+    suspend fun setRemoved(sourceUrl: String, removed: Boolean)
+
+    @Query("SELECT source_url FROM book_sources WHERE removed = 1")
+    suspend fun getRemovedUrls(): List<String>
 
     @Query(
         """
-        SELECT source_url, name, group_name, enabled, updated_at, raw_json,
+        SELECT source_url, name, group_name, enabled, updated_at, removed, raw_json,
                NULL AS header_json, NULL AS search_url, NULL AS explore_url,
                NULL AS rule_search_json, NULL AS rule_toc_json, NULL AS rule_content_json,
                NULL AS rule_book_info_json, NULL AS rule_explore_json
@@ -74,7 +81,7 @@ interface BookSourceDao {
 
     @Query(
         """
-        SELECT source_url, name, group_name, enabled, updated_at, header_json, search_url, explore_url,
+        SELECT source_url, name, group_name, enabled, updated_at, removed, header_json, search_url, explore_url,
                CASE WHEN :search THEN rule_search_json END AS rule_search_json,
                CASE WHEN :explore THEN rule_explore_json END AS rule_explore_json,
                CASE WHEN :bookInfo THEN rule_book_info_json END AS rule_book_info_json,
@@ -115,6 +122,16 @@ interface BookSourceDao {
     @Upsert
     suspend fun upsertAll(sources: List<BookSourceEntity>)
 
+    @Transaction
+    suspend fun upsertImported(sources: List<BookSourceEntity>): Int {
+        val removed = getRemovedUrls().toHashSet()
+        val allowed = sources.filterNot { it.sourceUrl in removed }.map { source ->
+            source.copy(enabled = getEnabled(source.sourceUrl) ?: source.enabled)
+        }
+        upsertAll(allowed)
+        return allowed.size
+    }
+
     @Query("DELETE FROM book_sources WHERE source_url = :sourceUrl")
     suspend fun deleteByUrl(sourceUrl: String)
 
@@ -133,8 +150,8 @@ interface BookSourceDao {
 
     @Transaction
     suspend fun replaceExisting(source: BookSourceEntity) {
-        val enabled = getEnabled(source.sourceUrl) ?: error("书源已不存在")
-        upsert(source.copy(enabled = enabled))
+        val current = getDocument(source.sourceUrl) ?: error("书源已不存在")
+        upsert(source.copy(enabled = current.enabled, removed = current.removed))
     }
 
     /** Read and write management changes in one transaction so concurrent edits cannot be lost. */
@@ -168,4 +185,6 @@ data class BookSourceSummaryRow(
     val weight: String?,
     val comment: String?,
     val bookUrlPattern: String?,
+    val removed: Boolean,
+    val updatedAt: Long,
 )

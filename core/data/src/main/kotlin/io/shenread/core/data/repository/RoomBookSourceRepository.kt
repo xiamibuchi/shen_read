@@ -7,14 +7,12 @@ import io.shenread.core.contracts.repository.BookSourcePurpose
 import io.shenread.core.contracts.repository.BookSourceRepository
 import io.shenread.core.contracts.repository.BookSourceState
 import io.shenread.core.contracts.repository.ImportResult
-import io.shenread.core.contracts.repository.PrivacyRepository
 import io.shenread.core.database.dao.BookSourceDao
 import io.shenread.core.database.dao.BookSourceSummaryRow
 import io.shenread.core.database.entity.BookSourceEntity
 import io.shenread.core.model.source.BookSource
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -25,20 +23,15 @@ import javax.inject.Singleton
 class RoomBookSourceRepository @Inject constructor(
     private val dao: BookSourceDao,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
-    private val privacy: PrivacyRepository? = null,
 ) : BookSourceRepository {
 
     override fun observeAll(): Flow<List<BookSource>> = dao.observeSummaries(includeDisabled = false).map { rows ->
         rows.map { it.toCandidate() }
     }
 
-    override fun observeVisible(): Flow<List<BookSource>> = privacy?.let {
-        combine(observeAll(), it.hiddenSources) { all, hidden -> all.filterNot { source -> source.url in hidden } }
-    } ?: observeAll()
-
     override fun observeAllIncludingDisabled(): Flow<List<BookSourceState>> =
         dao.observeSummaries(includeDisabled = true).map { rows ->
-            rows.map { BookSourceState(it.toCandidate(), it.enabled, it.comment) }
+            rows.map { BookSourceState(it.toCandidate(), it.enabled, it.comment, it.removed) }
         }
 
     override suspend fun resolveSource(candidate: BookSource, purpose: BookSourcePurpose): BookSource =
@@ -68,6 +61,7 @@ class RoomBookSourceRepository @Inject constructor(
         lastUpdateTime = lastUpdateTime?.toLongOrNull() ?: 0,
         respondTime = respondTime?.toLongOrNull() ?: DEFAULT_RESPONSE_TIME_MS,
         weight = weight?.toIntOrNull() ?: 0,
+        localRevision = updatedAt,
     )
 
     override suspend fun getSource(sourceUrl: String): BookSource? = withContext(ioDispatcher) {
@@ -223,7 +217,7 @@ class RoomBookSourceRepository @Inject constructor(
         val node = entity.rawJson?.let {
             runCatching { JsonParser.parseString(it).asJsonObject }.getOrNull()
         } ?: entity.toModel().toJson()
-        node.addProperty("enabled", entity.enabled)
+        node.addProperty("enabled", entity.enabled && !entity.removed)
         entity.groupName?.let { node.addProperty("bookSourceGroup", it) }
         return node
     }
@@ -255,7 +249,6 @@ class RoomBookSourceRepository @Inject constructor(
                     rule.author?.let { addProperty("author", it) }
                     rule.bookUrl?.let { addProperty("bookUrl", it) }
                     rule.coverUrl?.let { addProperty("coverUrl", it) }
-                    addOptionalString("bookType", rule.bookType)
                 },
             )
         }
@@ -296,7 +289,6 @@ class RoomBookSourceRepository @Inject constructor(
             return@withContext ImportResult(0, 0, listOf("未找到书源：JSON 里既没有 bookSourceUrl 也没有数组"))
         }
 
-        var imported = 0
         var skipped = 0
         val failures = ArrayList<String>()
         val entities = ArrayList<BookSourceEntity>()
@@ -304,21 +296,13 @@ class RoomBookSourceRepository @Inject constructor(
         for (node in nodes) {
             when (val outcome = node.toOutcome()) {
                 is Outcome.Skip -> skipped++
-
                 is Outcome.Fail -> failures += outcome.reason
-
-                is Outcome.Ok -> {
-                    val enabled = dao.getEnabled(outcome.entity.sourceUrl)
-                    entities += outcome.entity.copy(enabled = enabled ?: outcome.entity.enabled)
-                }
+                is Outcome.Ok -> entities += outcome.entity
             }
         }
 
-        if (entities.isNotEmpty()) {
-            dao.upsertAll(entities)
-            imported = entities.size
-        }
-        ImportResult(imported, skipped, failures)
+        val imported = if (entities.isEmpty()) 0 else dao.upsertImported(entities)
+        ImportResult(imported, skipped + entities.size - imported, failures)
     }
 
     /** 接受三种外壳：单对象 / 数组 / 备份外壳。 */
@@ -450,6 +434,7 @@ class RoomBookSourceRepository @Inject constructor(
                 lastUpdateTime = raw?.long("lastUpdateTime", 0) ?: 0,
                 respondTime = raw?.long("respondTime", DEFAULT_RESPONSE_TIME_MS) ?: DEFAULT_RESPONSE_TIME_MS,
                 weight = raw?.int("weight", 0) ?: 0,
+                localRevision = updatedAt,
                 ruleReview = raw?.ruleJson("ruleReview")?.let {
                     com.google.gson.Gson().fromJson(it, BookSource.ReviewRule::class.java)
                 },

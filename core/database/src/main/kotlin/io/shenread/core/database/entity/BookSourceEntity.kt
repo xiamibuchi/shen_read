@@ -68,4 +68,7 @@ data class BookSourceEntity(
 
     @ColumnInfo(name = "updated_at", defaultValue = "0")
     val updatedAt: Long = 0,
+
+    @ColumnInfo(name = "removed", defaultValue = "0")
+    val removed: Boolean = false,
 )

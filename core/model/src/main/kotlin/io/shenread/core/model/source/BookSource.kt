@@ -75,6 +75,8 @@ data class BookSource(
     val respondTime: Long = 180000,
     val weight: Int = 0,
     val ruleReview: ReviewRule? = null,
+    /** Local definition version for management rows that do not load the rule document. */
+    val localRevision: Long? = null,
 ) {
     /** Preserves Sigma's review extension schema, including fields upstream marks as future actions. */
     data class ReviewRule(

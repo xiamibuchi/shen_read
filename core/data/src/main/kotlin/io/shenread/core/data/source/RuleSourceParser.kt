@@ -172,8 +172,9 @@ class RuleSourceParser @Inject constructor(
                             ?.trim()
                             ?.takeIf { it.isNotEmpty() }
                             ?.let { absUrl(finalUrl, it) },
-                    ).let { it.copy(type = SourceItemType.resolve(itemEngine.getString(rule.bookType), it.kind, url)) }
-                        .also { bookVariables.save(source, it.bookUrl, itemEngine.snapshotVariables()) }
+                    ).let {
+                        it.copy(type = SourceItemType.resolve(itemEngine.getString(rule.bookType), it.kind, url))
+                    }.also { bookVariables.save(source, it.bookUrl, itemEngine.snapshotVariables()) }
                 }
             }.distinctBy { it.bookUrl }
 
@@ -192,9 +193,8 @@ class RuleSourceParser @Inject constructor(
         return parseBookInfo(source, engine, finalUrl, html)
     }
 
-    private fun parseBookInfo(source: BookSource, engine: SourceEngine, url: String, html: String): SearchResult? {
+    private fun parseBookInfo(source: BookSource, engine: SourceEngine, url: String, html: String = ""): SearchResult? {
         val rule = source.ruleBookInfo ?: return null
-        val openGraphType = SourceItemType.openGraphValue(html)
         rule.init?.takeIf(String::isNotBlank)?.let { engine.setContent(engine.getElement(it), url) }
         val name = engine.getString(rule.name).trim().takeIf { it.isNotEmpty() } ?: return null
         return SearchResult(
@@ -207,7 +207,16 @@ class RuleSourceParser @Inject constructor(
             kind = engine.getString(rule.kind).trim().takeIf { it.isNotEmpty() },
             wordCount = engine.getString(rule.wordCount).trim().takeIf { it.isNotEmpty() },
             lastChapter = engine.getString(rule.lastChapter).trim().takeIf { it.isNotEmpty() },
-        ).let { it.copy(type = SourceItemType.resolve(engine.getString(rule.bookType), it.kind, url, openGraphType)) }
+        ).let {
+            it.copy(
+                type = SourceItemType.resolve(
+                    engine.getString(rule.bookType),
+                    it.kind,
+                    url,
+                    SourceItemType.openGraphValue(html),
+                ),
+            )
+        }
     }
 
     /** Static inspection only. UI and diagnostics use the suspending full-definition API below. */
@@ -327,8 +336,9 @@ class RuleSourceParser @Inject constructor(
                         ?.trim()
                         ?.takeIf { it.isNotEmpty() }
                         ?.let { absUrl(finalUrl, it) },
-                ).let { it.copy(type = SourceItemType.resolve(itemEngine.getString(rule.bookType), it.kind, url)) }
-                    .also { bookVariables.save(source, it.bookUrl, itemEngine.snapshotVariables()) }
+                ).let {
+                    it.copy(type = SourceItemType.resolve(itemEngine.getString(rule.bookType), it.kind, url))
+                }.also { bookVariables.save(source, it.bookUrl, itemEngine.snapshotVariables()) }
             }
         }.distinctBy { it.bookUrl }.let { if (reverse) it.reversed() else it }
     }
@@ -528,7 +538,7 @@ class RuleSourceParser @Inject constructor(
         val type = book?.type ?: BookType.fromSource(source.type)
         val rule = effectiveContentRule(source, type)
         val directMedia = book?.sourceBookUrl == chapterUrl && SourceItemType.isDirectMedia(chapterUrl, type)
-        if (directMedia || (rule == null && (type == BookType.AUDIO || type == BookType.VIDEO))) {
+        if (directMedia || (rule == null && type in setOf(BookType.AUDIO, BookType.VIDEO))) {
             val engine = newEngine(source, book ?: emptyBook(source, chapterUrl))
             return ParsedSourceContent(mediaBody(source, engine, chapterUrl, video = type == BookType.VIDEO))
         }
@@ -564,9 +574,8 @@ class RuleSourceParser @Inject constructor(
     ): ChapterBody = when (type) {
         BookType.TEXT -> {
             val joined = (parts + extras).joinToString(NEWLINE)
-            val text = rule.replaceRegex?.takeIf(String::isNotBlank)?.let {
-                engine.fork(joined).getString(it)
-            } ?: joined
+            val text =
+                rule.replaceRegex?.takeIf(String::isNotBlank)?.let { engine.fork(joined).getString(it) } ?: joined
             ChapterBody.Text(text)
         }
 
@@ -579,9 +588,7 @@ class RuleSourceParser @Inject constructor(
             engine,
             parts.first(),
             video = false,
-            lyric = extras.joinToString(NEWLINE).ifBlank {
-                null
-            },
+            lyric = extras.joinToString(NEWLINE).ifBlank { null },
         )
 
         BookType.VIDEO -> mediaBody(
@@ -589,9 +596,7 @@ class RuleSourceParser @Inject constructor(
             engine,
             parts.first(),
             video = true,
-            danmaku = extras.joinToString(NEWLINE).ifBlank {
-                null
-            },
+            danmaku = extras.joinToString(NEWLINE).ifBlank { null },
         )
     }
 
@@ -599,7 +604,7 @@ class RuleSourceParser @Inject constructor(
         source: BookSource,
         engine: SourceEngine,
         value: String,
-        video: Boolean,
+        video: Boolean = BookType.fromSource(source.type) == BookType.VIDEO,
         lyric: String? = null,
         danmaku: String? = null,
     ): ChapterBody.Media {

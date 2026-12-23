@@ -21,6 +21,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -37,9 +38,11 @@ import io.shenread.core.designsystem.component.ShenIcon
 import io.shenread.core.designsystem.component.ShenIconButton
 import io.shenread.core.designsystem.component.ShenPageTopBar
 import io.shenread.core.designsystem.component.TextButton
-import io.shenread.core.ui.component.EmptyContent
 import io.shenread.core.ui.component.ErrorContent
 import io.shenread.core.ui.component.LoadingContent
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** 书源管理与订阅入口。 */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -58,14 +61,6 @@ fun SourceScreen(
     val context = LocalContext.current
     val qr = qrViewModel
     val tools: SourceToolsViewModel = hiltViewModel()
-    val hidden by viewModel.hiddenSources.collectAsStateWithLifecycle()
-    val sourceLocked = sourceUrl != null && hidden?.contains(sourceUrl) == true
-    LaunchedEffect(sourceLocked) {
-        if (sourceLocked) {
-            tools.close()
-            viewModel.closeEditor()
-        }
-    }
     val scanQr = rememberSourceQrImportAction(qr)
     var showImport by remember { mutableStateOf(false) }
 
@@ -84,6 +79,7 @@ fun SourceScreen(
 
     // 读整份文件交给 ViewModel：解析与落库逻辑与「粘贴」完全共用
     val pickFile = rememberFilePicker(viewModel::import, viewModel::reportError)
+    val pickCheckedAddresses = rememberFilePicker(viewModel::importCheckedAddresses, viewModel::reportError)
 
     Scaffold(
         modifier = modifier,
@@ -95,6 +91,8 @@ fun SourceScreen(
                 onPaste = { showImport = true },
                 onFile = pickFile,
                 onExport = viewModel::exportAll,
+                onExportValid = { viewModel.exportValid() },
+                onImportCheckedAddresses = pickCheckedAddresses,
                 onNew = viewModel::newSource,
                 onScan = scanQr,
                 onDns = tools::showDnsManager,
@@ -102,21 +100,13 @@ fun SourceScreen(
         },
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            if (sourceLocked) {
-                EmptyContent("私密内容已锁定", actionLabel = "返回", onAction = onBack)
-                return@Column
-            }
-            if (sourceUrl != null && hidden == null) {
-                LoadingContent()
-                return@Column
-            }
             when (val state = uiState) {
                 SourceUiState.Loading -> LoadingContent()
 
                 is SourceUiState.Failed -> ErrorContent(state.message, onRetry = viewModel.reloadSources)
 
                 is SourceUiState.Ready -> {
-                    SourceManagementContent(state.sources, viewModel, onLogin, sourceUrl, openCheck)
+                    SourceManagementContent(state.sources, viewModel, onLogin)
                 }
             }
         }
@@ -190,6 +180,8 @@ internal fun SourceTopBar(
     onNew: () -> Unit,
     onScan: () -> Unit,
     onDns: () -> Unit = {},
+    onExportValid: (() -> Unit)? = null,
+    onImportCheckedAddresses: (() -> Unit)? = null,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val groups = listOf(
@@ -199,8 +191,9 @@ internal fun SourceTopBar(
             "关联导入" to onShareImport,
             "粘贴导入" to onPaste,
             "文件导入" to onFile,
-        ),
-        listOf("备用域名解析" to onDns, "导出全部" to onExport),
+        ) + listOfNotNull(onImportCheckedAddresses?.let { "导入已校验地址清单" to it }),
+        listOf("备用域名解析" to onDns) +
+            listOfNotNull(onExportValid?.let { "导出有效书源" to it }, "导出全部" to onExport),
     )
     ShenPageTopBar(
         title = "书源管理",
@@ -256,13 +249,16 @@ private fun readClipboard(context: Context): String? = runCatching {
 @Composable
 private fun rememberFilePicker(onText: (String) -> Unit, onError: (String) -> Unit): () -> Unit {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri ->
         if (uri != null) {
-            runCatching { readTextFile(context, uri) }
-                .onSuccess(onText)
-                .onFailure { onError("读取文件失败：${it.message}") }
+            scope.launch {
+                withContext(Dispatchers.IO) { runCatching { readTextFile(context, uri) } }
+                    .onSuccess(onText)
+                    .onFailure { onError("读取文件失败：${it.message}") }
+            }
         }
     }
     return { launcher.launch(arrayOf("application/json", "text/plain", "*/*")) }
@@ -278,13 +274,14 @@ private fun readTextFile(context: Context, uri: android.net.Uri): String {
     val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
         ?: error("无法读取文件")
     if (bytes.isEmpty()) error("文件为空")
+    return decodeSourceImportText(bytes)
+}
 
+internal fun decodeSourceImportText(bytes: ByteArray): String {
     val strict = runCatching {
         Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString()
     }.getOrNull()
-    if (strict != null && !strict.contains('�')) return strict
-
-    return String(bytes, runCatching { charset("GBK") }.getOrDefault(Charsets.UTF_8))
+    return strict ?: String(bytes, runCatching { charset("GBK") }.getOrDefault(Charsets.UTF_8))
 }
 
 @Composable

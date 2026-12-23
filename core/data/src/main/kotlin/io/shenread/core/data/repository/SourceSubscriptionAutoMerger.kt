@@ -39,7 +39,8 @@ class SourceSubscriptionAutoMerger @Inject constructor(
 ) {
     suspend fun merge(payload: String, baseline: String?, others: List<String>): SourceSubscriptionMergeResult =
         database.withTransaction {
-            val incoming = sourceNodes(payload)
+            val removed = database.bookSourceDao().getRemovedUrls().toHashSet()
+            val incoming = sourceNodes(payload).filterKeys { it !in removed }
             val local = sourceNodes(sources.exportSelected(incoming.keys))
             val plan = planSourceSubscriptionMerge(incoming, local, sourceNodes(baseline), others.map(::sourceNodes))
             if (plan.applied.isNotEmpty()) {

@@ -17,7 +17,7 @@ private val checkMetadataFields = setOf(
 fun sourceCheckFingerprint(source: BookSource): String {
     val node = source.rawJson?.let { runCatching { JsonParser.parseString(it).asJsonObject }.getOrNull() }
         ?: Gson().toJsonTree(source).asJsonObject.apply {
-            listOf("rawJson", "name", "group").forEach(::remove)
+            listOf("rawJson", "name", "group", "localRevision").forEach(::remove)
         }
     val definition = JsonObject().apply {
         node.entrySet().filterNot { it.key in checkMetadataFields }.forEach { (key, value) -> add(key, value) }
@@ -27,7 +27,11 @@ fun sourceCheckFingerprint(source: BookSource): String {
 }
 
 fun SourceCheckSummary.isCurrent(source: BookSource): Boolean =
-    sourceFingerprint != null && sourceFingerprint == sourceCheckFingerprint(source)
+    if (source.rawJson == null && source.localRevision != null) {
+        sourceRevision != null && sourceRevision == source.localRevision
+    } else {
+        sourceFingerprint != null && sourceFingerprint == sourceCheckFingerprint(source)
+    }
 
 private fun canonicalDefinition(value: JsonElement): JsonElement = when {
     value.isJsonObject -> JsonObject().apply {

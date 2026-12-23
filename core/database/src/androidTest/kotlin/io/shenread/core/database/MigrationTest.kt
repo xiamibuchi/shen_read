@@ -18,6 +18,20 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class MigrationTest {
+    @Test fun migrate28To29KeepsExistingBookSources() {
+        val name = "migration-book-sources-v29.db"
+        helper.createDatabase(name, 28).use { db ->
+            db.execSQL("INSERT INTO book_sources (source_url, name) VALUES ('https://kept.test','已保存')")
+        }
+        helper.runMigrationsAndValidate(name, 29, true, DatabaseMigrations.MIGRATION_28_29).use { db ->
+            db.query("SELECT enabled, removed FROM book_sources WHERE source_url = 'https://kept.test'").use {
+                org.junit.Assert.assertTrue(it.moveToFirst())
+                org.junit.Assert.assertEquals(1, it.getInt(0))
+                org.junit.Assert.assertEquals(0, it.getInt(1))
+            }
+        }
+    }
+
     @Test fun migrate27To28KeepsExistingHistoryAndProgress() {
         val name = "migration-reading-history-v28.db"
         helper.createDatabase(name, 27).use { db ->

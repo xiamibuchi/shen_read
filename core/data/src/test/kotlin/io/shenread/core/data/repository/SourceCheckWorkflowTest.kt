@@ -103,6 +103,36 @@ class SourceCheckWorkflowTest {
         assertThat(host.requested.single()).isEqualTo("https://check.test/explore")
     }
 
+    @Test fun cleanupKeepsDiscoveryWhenSearchFailsAndChecksTheRemainingStages() = runBlocking {
+        val discovery = source.copy(exploreUrl = "分类::/explore")
+        val fixture = FixtureHost()
+        val host = object : HostServices by fixture {
+            override suspend fun fetch(spec: RequestSpec): HttpResult =
+                if (spec.url.contains("/search")) HttpResult(spec.url, spec.url, "", 404) else fixture.fetch(spec)
+        }
+        val result = repository(discovery, host).check(discovery.url, SourceCheckOptions(cleanup = true)) {}
+        assertThat(result.verdict).isEqualTo(io.shenread.core.data.source.SourceCleanupVerdict.USABLE)
+        assertThat(
+            result.results.first {
+                it.stage == SourceStage.SEARCH
+            }.failureKind,
+        ).isEqualTo("ENDPOINT_UNAVAILABLE")
+        assertThat(result.results.first { it.stage == SourceStage.CONTENT }.status).isEqualTo("通过")
+        assertThat(result.summary().passed).isTrue()
+    }
+
+    @Test fun cleanupTreatsEmptySearchResultsAsReviewAndNoEntryPointAsUnusable() = runBlocking {
+        val host = object : HostServices by HostServices.Empty {
+            override suspend fun fetch(spec: RequestSpec): HttpResult = HttpResult(spec.url, spec.url, "", 200)
+        }
+        val options = SourceCheckOptions(cleanup = true)
+        val review = repository(source, host).check(source.url, options) {}
+        assertThat(review.verdict).isEqualTo(io.shenread.core.data.source.SourceCleanupVerdict.REVIEW)
+        val unconfigured = source.copy(searchUrl = null)
+        val invalid = repository(unconfigured, host).check(unconfigured.url, options) {}
+        assertThat(invalid.verdict).isEqualTo(io.shenread.core.data.source.SourceCleanupVerdict.UNUSABLE)
+    }
+
     @Test fun interactiveDiscoveryWithoutALinkIsPendingAndDoesNotMarkDependentStagesAsBroken() = runBlocking {
         val interactive = source.copy(exploreUrl = """@js:JSON.stringify([{title:'筛选',type:'select',chars:['默认']}])""")
         val host = FixtureHost()
