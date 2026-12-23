@@ -462,6 +462,7 @@ class RoomBookSourceRepository @Inject constructor(
                 lastChapter = obj.str("lastChapter"),
                 wordCount = obj.str("wordCount"),
                 checkKeyWord = obj.str("checkKeyWord"),
+                bookType = obj.str("bookType"),
             )
         }.getOrNull()
 
@@ -478,6 +479,7 @@ class RoomBookSourceRepository @Inject constructor(
                 tocUrl = obj.str("tocUrl"),
                 wordCount = obj.str("wordCount"),
                 init = obj.str("init"),
+                bookType = obj.str("bookType"),
             )
         }.getOrNull()
 
@@ -493,6 +495,7 @@ class RoomBookSourceRepository @Inject constructor(
                 kind = obj.str("kind"),
                 lastChapter = obj.str("lastChapter"),
                 wordCount = obj.str("wordCount"),
+                bookType = obj.str("bookType"),
             )
         }.getOrNull()
 
