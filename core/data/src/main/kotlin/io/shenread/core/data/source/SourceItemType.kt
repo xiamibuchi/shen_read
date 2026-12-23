@@ -20,11 +20,11 @@ internal object SourceItemType {
     private val videoExtensions = setOf("mp4", "m4v", "mkv", "webm", "mov", "ogv")
     private val streamExtensions = setOf("m3u8", "mpd")
 
-    fun resolve(ruleValue: String, kind: String?, url: String, openGraphType: String = ""): BookType? =
+    fun resolve(ruleValue: String?, kind: String?, url: String, openGraphType: String = ""): BookType? =
         explicit(ruleValue) ?: fromOpenGraph(openGraphType) ?: fromMediaUrl(url) ?: fromKind(kind)
 
-    private fun explicit(value: String): BookType? {
-        val key = value.trim().lowercase()
+    private fun explicit(value: String?): BookType? {
+        val key = value?.trim()?.lowercase().orEmpty()
         return labels[key] ?: BookType.entries.firstOrNull { it.sourceValue.toString() == key } ?: fromMime(key)
     }
 

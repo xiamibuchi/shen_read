@@ -147,10 +147,10 @@ class RuleSourceParser @Inject constructor(
         val rule = source.ruleSearch
         val elements = if (directDetail) emptyList() else rule?.bookList?.let { engine.getElementList(it) }.orEmpty()
         return when {
-            directDetail -> listOfNotNull(parseBookInfo(source, engine, finalUrl, html))
+            directDetail -> listOfNotNull(parseBookInfo(source, engine, finalUrl))
 
             elements.isEmpty() && pattern == null && !source.bookUrlPattern?.trim().equals("NONE", true) ->
-                listOfNotNull(parseBookInfo(source, engine, finalUrl, html))
+                listOfNotNull(parseBookInfo(source, engine, finalUrl))
 
             rule != null -> elements.mapNotNull { item ->
                 engine.withVariableScope {
@@ -158,12 +158,11 @@ class RuleSourceParser @Inject constructor(
                     val name = itemEngine.getString(rule.name)?.trim().orEmpty()
                     val bookUrl = itemEngine.getString(rule.bookUrl)?.trim().orEmpty()
                     if (name.isEmpty() || bookUrl.isEmpty()) return@withVariableScope null
-                    val url = absUrl(finalUrl, bookUrl)
 
                     SearchResult(
                         name = name,
                         author = itemEngine.getString(rule.author)?.trim().orEmpty(),
-                        bookUrl = url,
+                        bookUrl = absUrl(finalUrl, bookUrl),
                         intro = itemEngine.getString(rule.intro).trim().takeIf { it.isNotEmpty() },
                         kind = itemEngine.getString(rule.kind).trim().takeIf { it.isNotEmpty() },
                         lastChapter = itemEngine.getString(rule.lastChapter).trim().takeIf { it.isNotEmpty() },
@@ -172,8 +171,9 @@ class RuleSourceParser @Inject constructor(
                             ?.trim()
                             ?.takeIf { it.isNotEmpty() }
                             ?.let { absUrl(finalUrl, it) },
-                    ).let { it.copy(type = SourceItemType.resolve(itemEngine.getString(rule.bookType), it.kind, url)) }
-                        .also { bookVariables.save(source, it.bookUrl, itemEngine.snapshotVariables()) }
+                    ).let {
+                        it.copy(type = SourceItemType.resolve(itemEngine.getString(rule.bookType), it.kind, it.bookUrl))
+                    }.also { bookVariables.save(source, it.bookUrl, itemEngine.snapshotVariables()) }
                 }
             }.distinctBy { it.bookUrl }
 
@@ -192,9 +192,8 @@ class RuleSourceParser @Inject constructor(
         return parseBookInfo(source, engine, finalUrl, html)
     }
 
-    private fun parseBookInfo(source: BookSource, engine: SourceEngine, url: String, html: String): SearchResult? {
+    private fun parseBookInfo(source: BookSource, engine: SourceEngine, url: String, html: String = ""): SearchResult? {
         val rule = source.ruleBookInfo ?: return null
-        val openGraphType = SourceItemType.openGraphValue(html)
         rule.init?.takeIf(String::isNotBlank)?.let { engine.setContent(engine.getElement(it), url) }
         val name = engine.getString(rule.name).trim().takeIf { it.isNotEmpty() } ?: return null
         return SearchResult(
@@ -207,7 +206,16 @@ class RuleSourceParser @Inject constructor(
             kind = engine.getString(rule.kind).trim().takeIf { it.isNotEmpty() },
             wordCount = engine.getString(rule.wordCount).trim().takeIf { it.isNotEmpty() },
             lastChapter = engine.getString(rule.lastChapter).trim().takeIf { it.isNotEmpty() },
-        ).let { it.copy(type = SourceItemType.resolve(engine.getString(rule.bookType), it.kind, url, openGraphType)) }
+        ).let {
+            it.copy(
+                type = SourceItemType.resolve(
+                    engine.getString(rule.bookType),
+                    it.kind,
+                    url,
+                    SourceItemType.openGraphValue(html),
+                ),
+            )
+        }
     }
 
     /** Static inspection only. UI and diagnostics use the suspending full-definition API below. */
@@ -304,7 +312,7 @@ class RuleSourceParser @Inject constructor(
         engine.setContent(html, finalUrl)
         val rawItems = engine.getElementList(listRule.removePrefix("-").removePrefix("+"))
         if (rawItems.isEmpty() && source.bookUrlPattern.isNullOrBlank()) {
-            return listOfNotNull(parseBookInfo(source, engine, finalUrl, html))
+            return listOfNotNull(parseBookInfo(source, engine, finalUrl))
         }
         return rawItems.mapNotNull { item ->
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
@@ -314,11 +322,10 @@ class RuleSourceParser @Inject constructor(
                 if (name.isEmpty()) return@withVariableScope null
                 val bookUrl = itemEngine.getString(rule.bookUrl)?.trim().orEmpty()
                 if (bookUrl.isEmpty()) return@withVariableScope null
-                val url = absUrl(finalUrl, bookUrl)
                 SearchResult(
                     name = name,
                     author = itemEngine.getString(rule.author)?.trim().orEmpty(),
-                    bookUrl = url,
+                    bookUrl = absUrl(finalUrl, bookUrl),
                     intro = itemEngine.getString(rule.intro).trim().takeIf { it.isNotEmpty() },
                     kind = itemEngine.getString(rule.kind).trim().takeIf { it.isNotEmpty() },
                     lastChapter = itemEngine.getString(rule.lastChapter).trim().takeIf { it.isNotEmpty() },
@@ -327,8 +334,9 @@ class RuleSourceParser @Inject constructor(
                         ?.trim()
                         ?.takeIf { it.isNotEmpty() }
                         ?.let { absUrl(finalUrl, it) },
-                ).let { it.copy(type = SourceItemType.resolve(itemEngine.getString(rule.bookType), it.kind, url)) }
-                    .also { bookVariables.save(source, it.bookUrl, itemEngine.snapshotVariables()) }
+                ).let {
+                    it.copy(type = SourceItemType.resolve(itemEngine.getString(rule.bookType), it.kind, it.bookUrl))
+                }.also { bookVariables.save(source, it.bookUrl, itemEngine.snapshotVariables()) }
             }
         }.distinctBy { it.bookUrl }.let { if (reverse) it.reversed() else it }
     }
@@ -373,7 +381,6 @@ class RuleSourceParser @Inject constructor(
      * 真实站点探活里 17K / 飞卢 都属于这一类。
      */
     override suspend fun tocPageUrl(source: BookSource, bookUrl: String): String? {
-        if (SourceItemType.fromMediaUrl(bookUrl) != null) return null
         val rule = source.ruleBookInfo?.tocUrl?.takeIf { it.isNotBlank() } ?: return null
         val engine = newEngine(source, emptyBook(source, bookUrl))
         val spec = UrlResolver(engine, baseUrl = source.url, cookieTag = source.cookieTag).resolve(bookUrl)
@@ -401,9 +408,6 @@ class RuleSourceParser @Inject constructor(
         parseToc(source, bookUrl, book)
 
     private suspend fun parseToc(source: BookSource, bookUrl: String, book: Book?): List<TocChapter> {
-        if (book != null && bookUrl == book.sourceBookUrl && SourceItemType.isDirectMedia(bookUrl, book.type)) {
-            return listOf(TocChapter(book.name, bookUrl))
-        }
         val rule = source.ruleToc ?: return emptyList()
         val nextRule = rule.nextTocUrl?.takeIf { it.isNotBlank() }
         val visited = LinkedHashSet<String>()
@@ -526,13 +530,19 @@ class RuleSourceParser @Inject constructor(
         chapter: BookChapter?,
     ): ParsedSourceContent {
         val type = book?.type ?: BookType.fromSource(source.type)
-        val rule = effectiveContentRule(source, type)
+        val rule = effectiveContentRule(source, type) ?: return if (
+            type in setOf(BookType.AUDIO, BookType.VIDEO)
+        ) {
+            val engine = newEngine(source, book ?: emptyBook(source, chapterUrl))
+            ParsedSourceContent(mediaBody(source, engine, chapterUrl, video = type == BookType.VIDEO))
+        } else {
+            ParsedSourceContent(null)
+        }
         val directMedia = book?.sourceBookUrl == chapterUrl && SourceItemType.isDirectMedia(chapterUrl, type)
-        if (directMedia || (rule == null && (type == BookType.AUDIO || type == BookType.VIDEO))) {
+        if (directMedia) {
             val engine = newEngine(source, book ?: emptyBook(source, chapterUrl))
             return ParsedSourceContent(mediaBody(source, engine, chapterUrl, video = type == BookType.VIDEO))
         }
-        if (rule == null) return ParsedSourceContent(null)
         val nextRule = rule.nextContentUrl?.takeIf { it.isNotBlank() }
         val visited = LinkedHashSet<String>()
         val parts = ArrayList<String>()
@@ -547,59 +557,50 @@ class RuleSourceParser @Inject constructor(
             if (firstPage == null) firstPage = engine.fork()
         }
         if (parts.isEmpty()) return ParsedSourceContent(null)
-        val body = assembleContentBody(source, engine, rule, type, parts, extras)
+        val body = when (type) {
+            BookType.TEXT -> {
+                val joined = (parts + extras).joinToString(NEWLINE)
+                val text = rule.replaceRegex?.takeIf(String::isNotBlank)?.let {
+                    engine.fork(joined).getString(it)
+                } ?: joined
+                ChapterBody.Text(text)
+            }
+
+            BookType.IMAGE -> parts.takeIf { it.isNotEmpty() }?.let { ChapterBody.Images(it) }
+
+            BookType.FILE -> ChapterBody.File(parts.first())
+
+            BookType.AUDIO -> mediaBody(
+                source,
+                engine,
+                parts.first(),
+                video = false,
+                lyric = extras.joinToString(NEWLINE).ifBlank {
+                    null
+                },
+            )
+
+            BookType.VIDEO -> mediaBody(
+                source,
+                engine,
+                parts.first(),
+                video = true,
+                danmaku = extras.joinToString(NEWLINE).ifBlank {
+                    null
+                },
+            )
+        }
         val title = rule.title?.takeIf(String::isNotBlank)?.let {
             firstPage?.fork()?.getString(it)?.trim()?.ifBlank { null }
         }
         return ParsedSourceContent(body, title)
     }
 
-    private fun assembleContentBody(
-        source: BookSource,
-        engine: SourceEngine,
-        rule: BookSource.ContentRule,
-        type: BookType,
-        parts: List<String>,
-        extras: List<String>,
-    ): ChapterBody = when (type) {
-        BookType.TEXT -> {
-            val joined = (parts + extras).joinToString(NEWLINE)
-            val text = rule.replaceRegex?.takeIf(String::isNotBlank)?.let {
-                engine.fork(joined).getString(it)
-            } ?: joined
-            ChapterBody.Text(text)
-        }
-
-        BookType.IMAGE -> ChapterBody.Images(parts)
-
-        BookType.FILE -> ChapterBody.File(parts.first())
-
-        BookType.AUDIO -> mediaBody(
-            source,
-            engine,
-            parts.first(),
-            video = false,
-            lyric = extras.joinToString(NEWLINE).ifBlank {
-                null
-            },
-        )
-
-        BookType.VIDEO -> mediaBody(
-            source,
-            engine,
-            parts.first(),
-            video = true,
-            danmaku = extras.joinToString(NEWLINE).ifBlank {
-                null
-            },
-        )
-    }
-
     private fun mediaBody(
         source: BookSource,
         engine: SourceEngine,
         value: String,
-        video: Boolean,
+        video: Boolean = BookType.fromSource(source.type) == BookType.VIDEO,
         lyric: String? = null,
         danmaku: String? = null,
     ): ChapterBody.Media {
