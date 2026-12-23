@@ -1,5 +1,7 @@
 package io.shenread.core.model.source
 
+import io.shenread.core.model.book.BookType
+
 /**
  * 书源。
  *
@@ -175,7 +177,10 @@ data class SearchResult(
     val kind: String? = null,
     val wordCount: String? = null,
     val lastChapter: String? = null,
-)
+    val type: BookType? = null,
+) {
+    fun effectiveType(sourceType: Int): BookType = type ?: BookType.fromSource(sourceType)
+}
 
 /** 目录里的一章（尚未入库）。 */
 data class TocChapter(
