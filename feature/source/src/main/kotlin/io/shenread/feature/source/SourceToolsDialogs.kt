@@ -96,6 +96,7 @@ private fun SourceCheckDialog(vm: SourceToolsViewModel) {
     var stages by rememberSaveable { mutableStateOf(listOf("SEARCH", "INFO", "TOC", "CONTENT")) }
     var onlyFailed by rememberSaveable { mutableStateOf(false) }
     var useSourceKeyword by rememberSaveable { mutableStateOf(true) }
+    var cleanup by rememberSaveable { mutableStateOf(true) }
     val running by vm.running.collectAsStateWithLifecycle()
     val progress by vm.progress.collectAsStateWithLifecycle()
     val checks by vm.checks.collectAsStateWithLifecycle()
@@ -112,13 +113,8 @@ private fun SourceCheckDialog(vm: SourceToolsViewModel) {
             }
             ToolInput("书籍地址（可选，跳过搜索时填写）", bookUrl, !running) { bookUrl = it }
             ToolInput("基础超时（1–120 秒）", timeout, !running) { timeout = it }
-            FlowRow {
-                SourceStage.entries.filter { it != SourceStage.RULE }.forEach { stage ->
-                    PreviewOption(stage.label, stage.name in stages) { selected ->
-                        if (!running) stages = if (selected) stages + stage.name else stages - stage.name
-                    }
-                }
-            }
+            PreviewOption("按清理规则校验", cleanup) { if (!running) cleanup = it }
+            if (!cleanup) CheckStageOptions(stages, running) { stages = it }
             Text(
                 "只检查选定书源，不会加入书架。正文优先检查已购或免费章节并跳过卷标题；资源型书源仅验证地址规则输出。备用解析诊断最多额外使用 12 秒。",
                 style = MaterialTheme.typography.bodySmall,
@@ -133,6 +129,7 @@ private fun SourceCheckDialog(vm: SourceToolsViewModel) {
                     timeout.toLongOrNull() ?: 0,
                     stages.map { SourceStage.valueOf(it) }.toSet(),
                     useSourceKeyword,
+                    cleanup,
                 )
             }
             SourceCheckResults(checks, history, onlyFailed)
@@ -151,11 +148,23 @@ private fun SourceCheckDialog(vm: SourceToolsViewModel) {
                             SourceStage.valueOf(it)
                         }.toSet(),
                         useSourceKeyword,
+                        cleanup,
                     ),
                 )
             }) { Text("开始检查") }
         }
     }, dismissButton = { TextButton(onClick = vm::close) { Text("关闭") } })
+}
+
+@Composable
+private fun CheckStageOptions(stages: List<String>, running: Boolean, onChange: (List<String>) -> Unit) {
+    FlowRow {
+        SourceStage.entries.filter { it != SourceStage.RULE }.forEach { stage ->
+            PreviewOption(stage.label, stage.name in stages) { selected ->
+                if (!running) onChange(if (selected) stages + stage.name else stages - stage.name)
+            }
+        }
+    }
 }
 
 @Composable
@@ -165,10 +174,20 @@ private fun FailedCheckActions(
     running: Boolean,
     options: () -> SourceCheckOptions,
 ) {
-    if (checks.none { check -> check.results.any { it.status == "失败" } }) return
+    val canRetry = checks.any { check ->
+        check.verdict?.let { it != io.shenread.core.data.source.SourceCleanupVerdict.USABLE }
+            ?: check.results.any { it.status == "失败" }
+    }
+    if (!canRetry) return
+    val canSelect = checks.any { check ->
+        check.verdict?.let { it == io.shenread.core.data.source.SourceCleanupVerdict.UNUSABLE }
+            ?: check.results.any { it.status == "失败" }
+    }
     FlowRow {
-        TextButton(enabled = !running, onClick = vm::selectFailed) { Text("选中失败项") }
-        TextButton(enabled = !running, onClick = { vm.check(options(), onlyFailed = true) }) { Text("重试失败项") }
+        if (canSelect) {
+            TextButton(enabled = !running, onClick = vm::selectFailed) { Text("选中失败项") }
+        }
+        TextButton(enabled = !running, onClick = { vm.check(options(), onlyFailed = true) }) { Text("重试未通过项") }
     }
 }
 
@@ -262,3 +281,4 @@ private fun SourceDebugDialog(vm: SourceToolsViewModel) {
 private fun ToolInput(label: String, value: String, enabled: Boolean, onChange: (String) -> Unit) {
     FilledTextField(value, onChange, hint = label, enabled = enabled, modifier = Modifier.fillMaxWidth())
 }
+

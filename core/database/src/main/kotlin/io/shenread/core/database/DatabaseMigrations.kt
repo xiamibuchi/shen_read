@@ -413,6 +413,12 @@ object DatabaseMigrations {
         }
     }
 
+    val MIGRATION_28_29 = object : Migration(28, 29) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE book_sources ADD COLUMN removed INTEGER NOT NULL DEFAULT 0")
+        }
+    }
+
     val ALL: Array<Migration> =
         arrayOf(
             MIGRATION_1_2,
@@ -442,6 +448,7 @@ object DatabaseMigrations {
             MIGRATION_25_26,
             MIGRATION_26_27,
             MIGRATION_27_28,
+            MIGRATION_28_29,
         )
 
     /** v2 新增的高亮表。 */
@@ -468,3 +475,4 @@ object DatabaseMigrations {
         )
     }
 }
+

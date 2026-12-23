@@ -76,7 +76,13 @@ internal fun filterSourceList(
     return filtered.sortedWith(if (options.reverse) comparator.reversed() else comparator)
 }
 
-private fun matchesSourceState(item: BookSourceState, filter: String, passed: Map<String, Boolean>): Boolean =
+private fun matchesSourceState(item: BookSourceState, filter: String, passed: Map<String, Boolean>): Boolean = when {
+    filter == "已移除" -> item.removed
+    item.removed -> false
+    else -> matchesActiveSourceState(item, filter, passed)
+}
+
+private fun matchesActiveSourceState(item: BookSourceState, filter: String, passed: Map<String, Boolean>): Boolean =
     when (filter) {
         "已启用" -> item.enabled
         "已停用" -> !item.enabled
@@ -88,3 +94,4 @@ private fun matchesSourceState(item: BookSourceState, filter: String, passed: Ma
         "未检查" -> item.source.url !in passed
         else -> true
     }
+

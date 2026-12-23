@@ -33,6 +33,10 @@ class ExploreRulePersistenceTest {
         override fun observeSummaries(includeDisabled: Boolean): Flow<List<BookSourceSummaryRow>> = error("Not used")
         override suspend fun getUrls(): List<String> = store.keys.toList()
         override suspend fun getEnabled(sourceUrl: String): Boolean? = store[sourceUrl]?.enabled
+        override suspend fun setRemoved(sourceUrl: String, removed: Boolean) {
+            store[sourceUrl]?.let { store[sourceUrl] = it.copy(removed = removed) }
+        }
+        override suspend fun getRemovedUrls(): List<String> = store.values.filter { it.removed }.map { it.sourceUrl }
         override suspend fun updateEnabled(sourceUrl: String, enabled: Boolean) {
             store[sourceUrl]?.let { store[sourceUrl] = it.copy(enabled = enabled) }
         }
@@ -107,3 +111,4 @@ class ExploreRulePersistenceTest {
         assertThat(exported).contains("class.item")
     }
 }
+

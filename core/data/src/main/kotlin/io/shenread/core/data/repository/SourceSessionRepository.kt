@@ -8,6 +8,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import io.shenread.core.data.source.CookieStore
 import io.shenread.core.data.source.SourceCheckResult
 import io.shenread.core.data.source.SourceCheckSummary
+import io.shenread.core.data.source.SourceCleanupVerdict
 import io.shenread.core.data.source.summary
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,6 +23,16 @@ class SourceSessionRepository @Inject constructor(@ApplicationContext context: C
     private val preferences = context.getSharedPreferences("source_sessions", Context.MODE_PRIVATE)
     private val _checkStates = MutableStateFlow(readCheckStates())
     val checkStates = _checkStates.asStateFlow()
+
+    fun checkedAddresses(): Set<String> = preferences.getStringSet("checked-addresses", emptySet()).orEmpty().toSet()
+
+    @Synchronized
+    fun addCheckedAddresses(addresses: Set<String>): Int {
+        val previous = checkedAddresses()
+        val updated = previous + addresses
+        check(preferences.edit().putStringSet("checked-addresses", updated).commit()) { "地址清单保存失败，请重试" }
+        return updated.size - previous.size
+    }
 
     init {
         synchronized(CookieStore) {
@@ -78,6 +89,8 @@ class SourceSessionRepository @Inject constructor(@ApplicationContext context: C
                 node.get("message").asString,
                 node.get("sourceFingerprint")?.takeUnless { it.isJsonNull }?.asString,
                 node.get("inconclusive")?.asBoolean ?: false,
+                node.get("verdict")?.asString?.let(SourceCleanupVerdict::valueOf),
+                node.get("sourceRevision")?.asLong,
             )
         }.getOrNull()
     }.toMap()
@@ -164,3 +177,4 @@ class SourceSessionRepository @Inject constructor(@ApplicationContext context: C
         }
     }
 }
+

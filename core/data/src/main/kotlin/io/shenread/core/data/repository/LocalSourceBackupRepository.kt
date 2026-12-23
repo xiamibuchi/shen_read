@@ -85,9 +85,12 @@ class LocalSourceBackupRepository @Inject constructor(
                     val before = current()
                     require(SourceBackupFormat.revision(before) == expectedRevision) { "本机书源已变化，请重新预览后恢复" }
                     val existing = before.associateBy { it.asJsonObject["bookSourceUrl"].asString }
+                    val removed = database.bookSourceDao().getRemovedUrls().toHashSet()
                     val selected = archive.sources.filter { entry ->
-                        val previous = existing[entry.asJsonObject["bookSourceUrl"].asString]
-                        previous == null || (mode == SourceBackupRestoreMode.UPDATE_MATCHING && previous != entry)
+                        val url = entry.asJsonObject["bookSourceUrl"].asString
+                        val previous = existing[url]
+                        url !in removed &&
+                            (previous == null || (mode == SourceBackupRestoreMode.UPDATE_MATCHING && previous != entry))
                     }
                     val added = selected.count { it.asJsonObject["bookSourceUrl"].asString !in existing }
                     if (selected.isEmpty()) return@withTransaction SourceBackupRestoreResult(0, 0, null)
@@ -189,3 +192,4 @@ class LocalSourceBackupRepository @Inject constructor(
         const val BUFFER_SIZE = 4096
     }
 }
+

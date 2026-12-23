@@ -56,7 +56,7 @@ import io.shenread.core.database.entity.ReplaceRuleEntity
         io.shenread.core.database.entity.PrivateBookTargetEntity::class,
         io.shenread.core.database.entity.PrivateGroupTargetEntity::class,
     ],
-    version = 28,
+    version = 29,
     exportSchema = true,
 )
 abstract class ShenReadDatabase : RoomDatabase() {
@@ -88,3 +88,4 @@ abstract class ShenReadDatabase : RoomDatabase() {
     abstract fun subscriptionDao(): io.shenread.core.database.dao.SubscriptionDao
     abstract fun contentWorkspaceDao(): io.shenread.core.database.dao.ContentWorkspaceDao
 }
+

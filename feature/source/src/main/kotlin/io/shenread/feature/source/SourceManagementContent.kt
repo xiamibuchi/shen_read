@@ -44,14 +44,7 @@ import io.shenread.core.designsystem.component.TextButton
 import io.shenread.core.ui.component.ShenLazyColumn
 
 @Composable
-internal fun SourceManagementContent(
-    allSources: List<BookSourceState>,
-    vm: SourceViewModel,
-    onLogin: (String) -> Unit,
-    sourceUrl: String?,
-    openCheck: Boolean,
-) {
-    val sources = if (sourceUrl == null) allSources else allSources.filter { it.source.url == sourceUrl }
+internal fun SourceManagementContent(sources: List<BookSourceState>, vm: SourceViewModel, onLogin: (String) -> Unit) {
     val tools: SourceToolsViewModel = androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel()
     val sender: SourceSendViewModel = androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel()
     val qr: SourceQrViewModel = androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel()
@@ -65,14 +58,7 @@ internal fun SourceManagementContent(
     var subscriptions by rememberSaveable { mutableStateOf(false) }
     val busy by vm.busy.collectAsStateWithLifecycle()
     val currentChecks = remember(sources, checks) { currentSourceChecks(sources, checks) }
-    val visible = if (sourceUrl == null) filterSourceList(sources, query, options, currentChecks) else sources
-    var checkOpened by rememberSaveable(sourceUrl) { mutableStateOf(false) }
-    LaunchedEffect(sourceUrl, openCheck, sources.isNotEmpty()) {
-        if (sourceUrl != null && openCheck && !checkOpened && sources.isNotEmpty()) {
-            checkOpened = true
-            tools.open(SourceTool.CHECK, setOf(sourceUrl))
-        }
-    }
+    val visible = filterSourceList(sources, query, options, currentChecks)
     LaunchedEffect(tools) {
         tools.failedSelection.collect { urls ->
             management.enter(urls)
@@ -80,47 +66,37 @@ internal fun SourceManagementContent(
     }
     BackHandler(selection, management::exit)
     Column {
-        if (sourceUrl == null) {
-            SourceManagementHeader(
-                SourceControls(query, options.filter, options.reverse, selection, visible.size, sources.size),
-                management::setQuery,
-                { vm.setListOptions(options.copy(filter = it)) },
-                { vm.setListOptions(options.copy(reverse = !options.reverse)) },
-                management::toggleMode,
-                { subscriptions = true },
-            )
-        }
+        SourceManagementHeader(
+            SourceControls(query, options.filter, options.reverse, selection, visible.size, sources.size),
+            management::setQuery,
+            {
+                if ((it == "已移除") != (options.filter == "已移除")) management.exit()
+                vm.setListOptions(options.copy(filter = it))
+            },
+            { vm.setListOptions(options.copy(reverse = !options.reverse)) },
+            management::toggleMode,
+            { subscriptions = true },
+        )
         if (selection) {
             SourceSelectionBar(
                 visible.map { it.source.url }.toSet(),
                 selected.toSet(),
                 busy,
                 onSelect = management::setSelected,
-                actions = sourceSelectionActions(selected.toSet(), vm, dialogs, tools, sender) +
+                actions = sourceSelectionActions(selected.toSet(), vm, dialogs, tools, sender, options.filter) +
                     ("分享二维码" to { qr.prepare(selected.toSet()) }),
             )
         }
-        if (sourceUrl ==
-            null
-        ) {
-            SourceAdvancedControls(sources, options, vm::setListOptions, { dialogs.renameGroup = it })
-        }
+        SourceAdvancedControls(sources, options, vm::setListOptions, { dialogs.renameGroup = it })
         io.shenread.core.designsystem.component.StableLinearProgress(busy)
-        if (visible.isEmpty()) {
-            Text(
-                if (sourceUrl == null) "没有匹配的书源，可从右上角更多菜单导入" else "该书源已删除",
-                modifier = Modifier.padding(16.dp),
-            )
-        }
+        if (visible.isEmpty()) Text("没有匹配的书源，可从右上角更多菜单导入", modifier = Modifier.padding(16.dp))
         SourceManagementList(
             visible,
             selection,
             selected,
             busy,
             { url, longClick ->
-                if (sourceUrl != null) {
-                    vm.edit(url)
-                } else if (longClick) {
+                if (longClick) {
                     management.enter(selected.toSet() + url)
                 } else {
                     management.toggle(url)
@@ -157,21 +133,33 @@ private fun sourceSelectionActions(
     dialogs: SourceManagementDialogs,
     tools: SourceToolsViewModel,
     sender: SourceSendViewModel,
-): List<Pair<String, () -> Unit>> = listOf(
-    "启用" to { vm.setEnabled(selected, true) },
-    "停用" to { vm.setEnabled(selected, false) },
-    "设置分组" to { dialogs.editGroups(selected) },
-    "追加分组" to { dialogs.editGroups(selected, "追加") },
-    "移除分组" to { dialogs.editGroups(selected, "移除") },
-    "启用发现" to { vm.setExploreEnabled(selected, true) },
-    "停用发现" to { vm.setExploreEnabled(selected, false) },
-    "置顶" to { vm.moveToEdge(selected, true) },
-    "置底" to { vm.moveToEdge(selected, false) },
-    "导出选中" to { vm.export(selected) },
-    "发送到设备" to { sender.open(selected) },
-    "删除选中" to { dialogs.delete = selected },
-    "检查选中书源" to { tools.open(SourceTool.CHECK, selected) },
-)
+    filter: String,
+): List<Pair<String, () -> Unit>> = if (filter == "已移除") {
+    listOf(
+        "恢复选中" to { vm.setRemoved(selected, false) },
+        "检查选中书源" to { tools.open(SourceTool.CHECK, selected) },
+        "导出选中" to { vm.export(selected) },
+        "永久删除选中" to { dialogs.delete = selected },
+    )
+} else {
+    listOf(
+        "启用" to { vm.setEnabled(selected, true) },
+        "停用" to { vm.setEnabled(selected, false) },
+        "设置分组" to { dialogs.editGroups(selected) },
+        "追加分组" to { dialogs.editGroups(selected, "追加") },
+        "移除分组" to { dialogs.editGroups(selected, "移除") },
+        "启用发现" to { vm.setExploreEnabled(selected, true) },
+        "停用发现" to { vm.setExploreEnabled(selected, false) },
+        "置顶" to { vm.moveToEdge(selected, true) },
+        "置底" to { vm.moveToEdge(selected, false) },
+        "导出选中" to { vm.export(selected) },
+        "导出选中的有效书源" to { vm.exportValid(selected) },
+        "移到已移除" to { vm.setRemoved(selected, true) },
+        "发送到设备" to { sender.open(selected) },
+        "删除选中" to { dialogs.delete = selected },
+        "检查选中书源" to { tools.open(SourceTool.CHECK, selected) },
+    )
+}
 
 @Composable
 private fun SourceEditorHost(vm: SourceViewModel) {
@@ -218,7 +206,7 @@ private data class SourceControls(
 )
 
 private val sourceStatusOptions =
-    listOf("全部", "已启用", "已停用", "需登录", "发现已启用", "发现已停用", "检查失败", "检查通过", "未检查")
+    listOf("全部", "已启用", "已停用", "需登录", "发现已启用", "发现已停用", "检查失败", "检查通过", "未检查", "已移除")
 
 @Composable
 private fun SourceManagementHeader(
@@ -270,6 +258,15 @@ private fun sourceActions(
     onSend: (Set<String>) -> Unit,
 ): List<Pair<String, () -> Unit>> {
     val url = item.source.url
+    if (item.removed) {
+        return listOf(
+            "恢复书源" to { vm.setRemoved(setOf(url), false) },
+            "有效性检查" to { tools.open(SourceTool.CHECK, setOf(url)) },
+            "规则调试" to { tools.open(SourceTool.DEBUG, setOf(url)) },
+            "导出此书源" to { vm.export(setOf(url)) },
+            "永久删除" to { onDelete(setOf(url)) },
+        )
+    }
     return listOf(
         "编辑规则" to { vm.edit(url) },
         "复制为新书源" to { vm.copySource(url) },
@@ -285,6 +282,7 @@ private fun sourceActions(
         "按手动顺序上移" to { vm.moveBy(url, -1) },
         "按手动顺序下移" to { vm.moveBy(url, 1) },
         "删除" to { onDelete(setOf(url)) },
+        "移到已移除" to { vm.setRemoved(setOf(url), true) },
         "有效性检查" to { tools.open(SourceTool.CHECK, setOf(url)) },
         "规则调试" to { tools.open(SourceTool.DEBUG, setOf(url)) },
         "Cookie 管理" to { tools.open(SourceTool.COOKIES, setOf(url)) },
@@ -371,7 +369,7 @@ private fun SourceManagementRow(
             }
         }
         if (!selection) {
-            Switch(item.enabled, onCheckedChange = onToggle, enabled = !busy)
+            if (!item.removed) Switch(item.enabled, onCheckedChange = onToggle, enabled = !busy)
             SourceActionMenu("操作", actions, !busy)
         }
     }
@@ -445,3 +443,4 @@ internal fun SourceTextDialog(
         dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
     )
 }
+

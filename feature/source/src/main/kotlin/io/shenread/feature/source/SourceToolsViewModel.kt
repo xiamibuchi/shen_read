@@ -9,6 +9,7 @@ import io.shenread.core.data.repository.SourceDiagnosticsRepository
 import io.shenread.core.data.repository.SourceSessionRepository
 import io.shenread.core.data.source.SourceCheckOptions
 import io.shenread.core.data.source.SourceCheckResult
+import io.shenread.core.data.source.SourceCleanupVerdict
 import io.shenread.core.data.source.SourceDebugResult
 import io.shenread.core.data.source.SourceStage
 import kotlinx.coroutines.CancellationException
@@ -126,14 +127,21 @@ class SourceToolsViewModel @Inject constructor(
 
     fun selectFailed() {
         if (_running.value) return
-        val failed = failedUrls()
+        val failed = failedUrls(includePending = false)
         if (failed.isEmpty()) return
         close()
         viewModelScope.launch { _failedSelection.send(failed) }
     }
 
-    private fun failedUrls(): Set<String> = _checks.value
-        .filter { it.results.any { stage -> stage.status == "失败" } }
+    private fun failedUrls(includePending: Boolean = true): Set<String> = _checks.value
+        .filter { check ->
+            when (check.verdict) {
+                SourceCleanupVerdict.USABLE -> false
+                SourceCleanupVerdict.UNUSABLE -> true
+                SourceCleanupVerdict.REVIEW -> includePending
+                null -> check.results.any { stage -> stage.status == "失败" }
+            }
+        }
         .map { it.url }.toSet()
 
     fun saveSession() = run {
@@ -232,4 +240,6 @@ class SourceToolsViewModel @Inject constructor(
 
 internal fun formatCheck(result: SourceCheckResult): String =
     "${result.name} · ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(result.checkedAt))}\n" +
+        result.verdict?.let { "校验结论 · ${it.label}\n" }.orEmpty() +
         result.results.joinToString("\n") { "${it.stage.label} · ${it.status} · ${it.elapsedMs}ms\n${it.detail}" }
+

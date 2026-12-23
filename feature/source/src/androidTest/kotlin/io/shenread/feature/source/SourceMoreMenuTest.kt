@@ -14,16 +14,31 @@ class SourceMoreMenuTest {
 
     @Test fun phoneSheetDismissesOnBackAndAfterAnAction() {
         var created = 0
+        var checkedAddresses = 0
+        var exports = 0
         compose.setContent {
-            MaterialTheme { SourceTopBar({}, {}, {}, {}, {}, { created++ }, {}, {}) }
+            MaterialTheme {
+                SourceTopBar(
+                    {}, {}, {}, {}, {}, { created++ }, {},
+                    onExportValid = { exports++ },
+                    onImportCheckedAddresses = { checkedAddresses++ },
+                )
+            }
         }
-        compose.onNodeWithText("更多").performTouchInput { click() }
+        compose.onNodeWithContentDescription("更多操作").performClick()
         compose.onNodeWithTag("edge-sheet-surface").assertIsDisplayed()
         InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
         compose.onNodeWithTag("edge-sheet-surface").assertDoesNotExist()
-        compose.onNodeWithText("更多").performTouchInput { click() }
+        compose.onNodeWithContentDescription("更多操作").performClick()
         compose.onNodeWithText("新建书源").performClick()
         compose.onNodeWithTag("edge-sheet-surface").assertDoesNotExist()
         assertEquals(1, created)
+        compose.onNodeWithContentDescription("更多操作").performClick()
+        compose.onNodeWithText("导入已校验地址清单").performClick()
+        assertEquals(1, checkedAddresses)
+        compose.onNodeWithContentDescription("更多操作").performClick()
+        compose.onNodeWithText("导出有效书源").performClick()
+        assertEquals(1, exports)
     }
 }
+

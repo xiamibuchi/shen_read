@@ -10,11 +10,14 @@ import io.shenread.core.data.source.SourceDebugResult
 import io.shenread.core.data.source.SourceRateLimiter
 import io.shenread.core.data.source.SourceStage
 import io.shenread.core.data.source.SourceStageResult
+import io.shenread.core.data.source.cleanupVerdict
 import io.shenread.core.data.source.sourceCheckFingerprint
+import io.shenread.core.data.source.sourceCleanupStages
 import io.shenread.core.model.book.Book
 import io.shenread.core.model.book.BookChapter
 import io.shenread.core.model.book.BookId
 import io.shenread.core.model.book.BookType
+import io.shenread.core.model.book.ChapterBody
 import io.shenread.core.model.book.rawValue
 import io.shenread.core.model.source.BookSource
 import io.shenread.core.model.source.SearchResult
@@ -33,39 +36,47 @@ import javax.inject.Inject
 class SourceDiagnosticsRepository @Inject constructor(
     private val sources: BookSourceRepository,
     private val host: HostServices,
-    private val sessions: SourceSessionRepository,
+    private val sessions: SourceSessionRepository?,
     private val limiter: SourceRateLimiter,
     @IoDispatcher private val dispatcher: CoroutineDispatcher,
     private val sourceDns: SourceDnsRepository? = null,
 ) {
     suspend fun check(url: String, options: SourceCheckOptions, onProgress: (String) -> Unit): SourceCheckResult =
-        withContext(dispatcher) {
-            require(options.timeoutSeconds in 1..MAX_TIMEOUT) { "超时应为 1–120 秒" }
-            require(options.stages.isNotEmpty() && SourceStage.RULE !in options.stages) { "请选择有效的检查阶段" }
-            val source = sources.getSource(url) ?: error("书源已不存在")
-            val trace = DiagnosticHost(host, options.timeoutSeconds, sourceDns)
-            val parser = parser(trace)
-            val context = CheckContext(options.bookUrl)
-            val results = options.stages.sortedBy { it.ordinal }.filter { it != SourceStage.RULE }.map { stage ->
-                onProgress("${source.name} · ${stage.label}")
-                trace.beginStage()
-                val result = stageResult(stage, options.timeoutSeconds, if (sourceDns != null) 12L else 0L) {
-                    inspectStage(parser, source, options, stage, context)
-                }
-                trace.finishStage(result.status == "通过", source.name, stage.label)
-                result.copy(
-                    detail = (listOf(result.detail) + trace.stageEvidence).joinToString("\n"),
-                    failureKind = if (result.status == "通过") null else trace.failureKind ?: result.failureKind,
-                )
+        checkDefinition(sources.getSource(url) ?: error("书源已不存在"), options, onProgress)
+
+    suspend fun checkDefinition(
+        source: BookSource,
+        options: SourceCheckOptions,
+        onProgress: (String) -> Unit = {},
+    ): SourceCheckResult = withContext(dispatcher) {
+        require(options.timeoutSeconds in 1..MAX_TIMEOUT) { "超时应为 1–120 秒" }
+        require(options.stages.isNotEmpty() && SourceStage.RULE !in options.stages) { "请选择有效的检查阶段" }
+        val trace = DiagnosticHost(host, options.timeoutSeconds, sourceDns)
+        val parser = parser(trace)
+        val context = CheckContext(options.bookUrl)
+        val stages = if (options.cleanup) sourceCleanupStages else options.stages
+        val results = stages.sortedBy { it.ordinal }.map { stage ->
+            onProgress("${source.name} · ${stage.label}")
+            trace.beginStage()
+            val result = stageResult(stage, options.timeoutSeconds, if (sourceDns != null) 12L else 0L) {
+                inspectStage(parser, source, options, stage, context)
             }
-            SourceCheckResult(
-                url,
-                source.name,
-                results,
-                dnsCandidates = trace.verified.values.toList(),
-                sourceFingerprint = sourceCheckFingerprint(source),
+            trace.finishStage(result.status == "通过", source.name, stage.label)
+            result.copy(
+                detail = (listOf(result.detail) + trace.stageEvidence).joinToString("\n"),
+                failureKind = if (result.status == "通过") null else trace.failureKind ?: result.failureKind,
             )
         }
+        SourceCheckResult(
+            source.url,
+            source.name,
+            results,
+            dnsCandidates = trace.verified.values.toList(),
+            sourceFingerprint = sourceCheckFingerprint(source),
+            verdict = if (options.cleanup) cleanupVerdict(results) else null,
+            sourceRevision = source.localRevision,
+        )
+    }
 
     private class CheckContext(var bookUrl: String) {
         var info: SearchResult? = null
@@ -75,14 +86,14 @@ class SourceDiagnosticsRepository @Inject constructor(
 
         fun accept(result: SearchResult) {
             if (bookUrl.isBlank()) bookUrl = result.bookUrl
-            if (bookUrl == result.bookUrl) info = result.copy(type = result.type ?: info?.type)
+            if (bookUrl == result.bookUrl) info = result
         }
 
         fun makeBook(source: BookSource): Book = Book(
             id = BookId(bookUrl), name = info?.name.orEmpty(), author = info?.author.orEmpty(),
             origin = source.url, coverUrl = info?.coverUrl, intro = info?.intro,
             groupId = 0, totalChapterCount = 0, lastReadChapterTitle = null, lastReadAt = null,
-            updatedAt = 0, type = info?.effectiveType(source.type) ?: BookType.fromSource(source.type),
+            updatedAt = 0, type = BookType.fromSource(source.type),
         )
     }
 
@@ -93,22 +104,14 @@ class SourceDiagnosticsRepository @Inject constructor(
         stage: SourceStage,
         context: CheckContext,
     ): String = when (stage) {
-        SourceStage.SEARCH -> {
-            if (source.searchUrl.isNullOrBlank()) throw CheckFailure("NOT_CONFIGURED", "未配置搜索地址")
-            val keyword = sourceCheckKeyword(source, options)
-            if (keyword.isBlank()) throw CheckFailure("INVALID_INPUT", "搜索关键词不能为空")
-            val found = parser.search(source, keyword)
-            if (found.isEmpty()) throw CheckFailure("NO_RESULTS", "搜索无结果，请更换关键词或检查规则")
-            context.accept(found.first())
-            "关键词：$keyword；${found.size} 本；首条：${found.first().name}"
-        }
+        SourceStage.SEARCH -> checkSearch(parser, source, options, context)
 
-        SourceStage.EXPLORE -> checkExplore(parser, source, context)
+        SourceStage.EXPLORE -> checkExplore(parser, source, context, options.cleanup)
 
         SourceStage.INFO -> {
             requireBookUrl(context)
             val info = parser.bookInfo(source, context.bookUrl) ?: error("详情规则未提取到书名")
-            context.info = info.copy(type = info.type ?: context.info?.type)
+            context.info = info
             info.name
         }
 
@@ -118,26 +121,73 @@ class SourceDiagnosticsRepository @Inject constructor(
             if (context.chapter == null && context.interactionRequired) throw CheckNeedsInteraction("发现尚待交互，未取得章节地址")
             val chapter = context.chapter ?: throw CheckFailure("DEPENDENCY_MISSING", "缺少章节地址：请先勾选目录检查")
             val book = requireNotNull(context.book)
-            val body = parser.contentWithContext(source, chapter.url.orEmpty(), book, chapter).body?.rawValue()
-            check(!body.isNullOrBlank()) { "正文规则无输出" }
-            val scope = if (book.type == BookType.TEXT) "正文文本" else "资源地址规则输出（未验证资源下载或播放）"
-            "$scope：${body.length} 字符；${body.take(OUTPUT_SAMPLE)}"
+            val parsed = parser.contentWithContext(source, chapter.url.orEmpty(), book, chapter).body
+            if (options.cleanup) {
+                contentEvidence(parsed, book.type)
+            } else {
+                val body = parsed?.rawValue()
+                check(!body.isNullOrBlank()) { "正文规则无输出" }
+                val scope = if (source.type == 0) "正文文本" else "资源地址规则输出（未验证资源下载或播放）"
+                "$scope：${body.length} 字符；${body.take(OUTPUT_SAMPLE)}"
+            }
         }
 
         SourceStage.RULE -> error("自定义规则请进入调试")
     }
 
-    private suspend fun checkExplore(parser: RuleSourceParser, source: BookSource, context: CheckContext): String {
+    private suspend fun checkSearch(
+        parser: RuleSourceParser,
+        source: BookSource,
+        options: SourceCheckOptions,
+        context: CheckContext,
+    ): String {
+        if (source.searchUrl.isNullOrBlank()) throw CheckFailure("NOT_CONFIGURED", "未配置搜索地址")
+        val fallback = if (options.cleanup && options.keyword == SourceCheckOptions().keyword) {
+            when (BookType.fromSource(source.type)) {
+                BookType.IMAGE, BookType.VIDEO -> "海贼王"
+                BookType.AUDIO -> "三体"
+                else -> "剑来"
+            }
+        } else {
+            options.keyword
+        }
+        val keywords = listOf(sourceCheckKeyword(source, options), fallback.trim()).filter(String::isNotBlank)
+        require(keywords.isNotEmpty()) { "搜索关键词不能为空" }
+        for (keyword in if (options.cleanup) keywords.distinct() else keywords.take(1)) {
+            val found = parser.search(source, keyword).filter { it.name.isNotBlank() && it.bookUrl.isNotBlank() }
+            if (found.isEmpty()) continue
+            context.accept(found.first())
+            return "关键词：$keyword；${found.size} 条；首条：${found.first().name}"
+        }
+        throw CheckFailure("NO_RESULTS", "搜索无结果，请更换关键词或检查规则")
+    }
+
+    private suspend fun checkExplore(
+        parser: RuleSourceParser,
+        source: BookSource,
+        context: CheckContext,
+        cleanup: Boolean,
+    ): String {
         val definition = parser.exploreKinds(source)
         val groups = definition.items.filter { it.isLink }
         if (groups.isEmpty()) {
             val dynamic = source.exploreUrl?.trim()?.let(ExploreRuleCodec::script) != null
             missingExploreLinks(context, dynamic || definition.items.any { it.type != "url" })
         }
-        val found = parser.explore(source, groups.first().url.orEmpty())
-        if (found.isEmpty()) throw CheckFailure("NO_RESULTS", "发现分类本次返回空列表，可更换分类或重试")
-        context.accept(found.first())
-        return "${found.size} 本；分组：${groups.first().displayTitle}"
+        val samples = groups.distinctBy { it.url }.take(if (cleanup) EXPLORE_SAMPLES else 1)
+        var lastFailure: Throwable = CheckFailure("NO_RESULTS", "发现分类返回空列表")
+        for (group in samples) {
+            val outcome = runCatching { parser.explore(source, group.url.orEmpty()) }
+            val error = outcome.exceptionOrNull()
+            if (error is CancellationException) throw error
+            val found = outcome.getOrNull().orEmpty().filter { it.name.isNotBlank() && it.bookUrl.isNotBlank() }
+            if (found.isNotEmpty()) {
+                context.accept(found.first())
+                return "${found.size} 条；分组：${group.displayTitle}"
+            }
+            lastFailure = error ?: CheckFailure("NO_RESULTS", "发现分类返回空列表")
+        }
+        throw lastFailure
     }
 
     private fun missingExploreLinks(context: CheckContext, interactive: Boolean): Nothing {
@@ -153,6 +203,29 @@ class SourceDiagnosticsRepository @Inject constructor(
         if (context.interactionRequired) throw CheckNeedsInteraction("发现尚待交互，未取得书籍地址")
         throw CheckFailure("DEPENDENCY_MISSING", "缺少书籍地址：请提供地址或先检查搜索")
     }
+
+    private fun contentEvidence(body: ChapterBody?, type: BookType): String {
+        val detail = when (body) {
+            is ChapterBody.Text -> body.text.takeIf(String::isNotBlank)?.let { "正文 ${it.length} 字符" }
+
+            is ChapterBody.Images -> body.urls.count { isWebResource(it) || it.startsWith("data:image/") }
+                .takeIf { it > 0 }?.let { "提取到 $it 个漫画图片地址" }
+
+            is ChapterBody.Media -> body.url.takeIf(::isWebResource)?.let {
+                if (body.video) "提取到视频地址（未试播）" else "提取到音频地址（未试播）"
+            }
+
+            is ChapterBody.File -> body.url.takeIf(::isWebResource)?.let { "提取到文件下载地址" }
+
+            else -> null
+        }
+        return detail ?: throw CheckFailure("INVALID_CONTENT", "${type.label}规则未提取到可用内容")
+    }
+
+    private fun isWebResource(url: String): Boolean = runCatching {
+        val uri = java.net.URI(url)
+        (uri.scheme.equals("http", true) || uri.scheme.equals("https", true)) && !uri.host.isNullOrBlank()
+    }.getOrDefault(false)
 
     private suspend fun checkToc(parser: RuleSourceParser, source: BookSource, context: CheckContext): String {
         requireBookUrl(context)
@@ -296,6 +369,7 @@ class SourceDiagnosticsRepository @Inject constructor(
         const val MAX_TIMEOUT = 120L
         const val OUTPUT_SAMPLE = 160
         const val MAX_OUTPUT = 32000
+        const val EXPLORE_SAMPLES = 3
     }
 }
 
@@ -470,3 +544,4 @@ internal class DiagnosticHost(
         val ACCESS_PAGE = Regex("验证码|安全验证|访问受限|登录|captcha|access denied", RegexOption.IGNORE_CASE)
     }
 }
+

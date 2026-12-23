@@ -11,6 +11,7 @@ import io.shenread.engine.js.HostServices
 import io.shenread.engine.url.HttpResult
 import io.shenread.engine.url.RequestSpec
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.*
@@ -73,6 +74,21 @@ class SourceAdvancedManagementTest {
         assertTrue(item.differences.isEmpty())
         sources.setEnabled(url, false)
         assertEquals("更新", imports.preview(minimal).single().status)
+    }
+
+    @Test fun cleanupArchivesFailedDefinitionsAndSkipsThemUntilExplicitlyRestored() = runBlocking {
+        val preview = imports.preview(original)
+        imports.save(preview, emptySet(), SourceImportOptions(), setOf(preview.single().index))
+        assertTrue(sources.observeAllIncludingDisabled().first().single().removed)
+        assertTrue(sources.observeAll().first().isEmpty())
+        assertEquals(0, sources.import(original).imported)
+        val removed = imports.preview(original).single()
+        assertEquals("已移除", removed.status)
+        assertEquals(0, imports.commit(listOf(removed), setOf(removed.index), SourceImportOptions()).imported)
+        val restored = imports.commit(listOf(removed), setOf(removed.index), SourceImportOptions(restoreRemoved = true))
+        assertEquals(1, restored.imported)
+        assertFalse(sources.observeAllIncludingDisabled().first().single().removed)
+        assertFalse(sources.getSource(url)!!.enabled)
     }
 
     @Test fun realRulesCheckAllStagesAndDebugReturnsResponseLogsAndScriptErrors() = runBlocking {
@@ -171,3 +187,4 @@ class SourceAdvancedManagementTest {
         "ruleContent":{"content":"id.content@text"}
     }"""
 }
+

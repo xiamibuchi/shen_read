@@ -1,7 +1,5 @@
 package io.shenread.core.model.source
 
-import io.shenread.core.model.book.BookType
-
 /**
  * 书源。
  *
@@ -75,6 +73,8 @@ data class BookSource(
     val respondTime: Long = 180000,
     val weight: Int = 0,
     val ruleReview: ReviewRule? = null,
+    /** Local definition version for management rows that do not load the rule document. */
+    val localRevision: Long? = null,
 ) {
     /** Preserves Sigma's review extension schema, including fields upstream marks as future actions. */
     data class ReviewRule(
@@ -106,7 +106,6 @@ data class BookSource(
         val lastChapter: String? = null,
         val wordCount: String? = null,
         val checkKeyWord: String? = null,
-        val bookType: String? = null,
     )
 
     data class BookInfoRule(
@@ -121,7 +120,6 @@ data class BookSource(
         val wordCount: String? = null,
         val downloadUrls: String? = null,
         val init: String? = null,
-        val bookType: String? = null,
     )
 
     /** 发现页规则。条目结构与搜索一致，但列表来自 `exploreUrl` 而不是关键词。 */
@@ -135,7 +133,6 @@ data class BookSource(
         val kind: String? = null,
         val lastChapter: String? = null,
         val wordCount: String? = null,
-        val bookType: String? = null,
     )
 
     data class TocRule(
@@ -178,10 +175,7 @@ data class SearchResult(
     val kind: String? = null,
     val wordCount: String? = null,
     val lastChapter: String? = null,
-    val type: BookType? = null,
-) {
-    fun effectiveType(sourceType: Int): BookType = type ?: BookType.fromSource(sourceType)
-}
+)
 
 /** 目录里的一章（尚未入库）。 */
 data class TocChapter(
@@ -192,3 +186,4 @@ data class TocChapter(
     val isPay: Boolean = false,
     val updateTime: String? = null,
 )
+

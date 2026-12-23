@@ -16,9 +16,6 @@ interface BookSourceRepository : BookSourceRuleReader {
     /** 已启用书源的列表候选；执行规则前先调用 resolveSource。 */
     fun observeAll(): Flow<List<BookSource>>
 
-    /** 已启用、且当前可以在发现和网络搜索中使用的书源。 */
-    fun observeVisible(): Flow<List<BookSource>> = observeAll()
-
     /** 管理页用：包含已停用的源。 */
     fun observeAllIncludingDisabled(): Flow<List<BookSourceState>>
 
@@ -71,7 +68,12 @@ interface BookSourceRepository : BookSourceRuleReader {
 }
 
 /** 书源 + 启用状态（管理页需要展示停用的源）。 */
-data class BookSourceState(val source: BookSource, val enabled: Boolean, val comment: String? = null)
+data class BookSourceState(
+    val source: BookSource,
+    val enabled: Boolean,
+    val comment: String? = null,
+    val removed: Boolean = false,
+)
 
 enum class BookSourcePurpose { SEARCH, EXPLORE, BOOK_INFO, FULL }
 
@@ -79,3 +81,4 @@ enum class BookSourcePurpose { SEARCH, EXPLORE, BOOK_INFO, FULL }
 data class ImportResult(val imported: Int, val skipped: Int, val failures: List<String>) {
     val isSuccess: Boolean get() = failures.isEmpty()
 }
+
