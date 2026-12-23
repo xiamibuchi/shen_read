@@ -475,4 +475,3 @@ object DatabaseMigrations {
         )
     }
 }
-

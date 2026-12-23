@@ -188,4 +188,3 @@ data class BookSourceSummaryRow(
     val removed: Boolean,
     val updatedAt: Long,
 )
-

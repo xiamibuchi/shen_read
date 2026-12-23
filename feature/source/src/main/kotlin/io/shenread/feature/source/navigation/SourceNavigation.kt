@@ -15,6 +15,11 @@ fun NavGraphBuilder.sourceScreen(onBack: () -> Unit, onLogin: (String) -> Unit) 
     composable<SourceRoute> { entry ->
         val route = entry.toRoute<SourceRoute>()
         PageBackHandler(onBack)
-        SourceScreen(onBack = onBack, onLogin = onLogin, sourceUrl = route.sourceUrl, openCheck = route.check)
+        SourceScreen(
+            onBack = onBack,
+            onLogin = onLogin,
+            sourceUrl = route.sourceUrl,
+            openCheck = route.check,
+        )
     }
 }

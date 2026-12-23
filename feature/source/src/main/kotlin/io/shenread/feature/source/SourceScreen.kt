@@ -53,6 +53,8 @@ fun SourceScreen(
     modifier: Modifier = Modifier,
     viewModel: SourceViewModel = hiltViewModel(),
     qrViewModel: SourceQrViewModel = hiltViewModel(),
+    sourceUrl: String? = null,
+    openCheck: Boolean = false,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -313,4 +315,3 @@ private fun ImportDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
         },
     )
 }
-

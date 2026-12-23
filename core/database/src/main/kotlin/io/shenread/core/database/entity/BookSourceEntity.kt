@@ -72,4 +72,3 @@ data class BookSourceEntity(
     @ColumnInfo(name = "removed", defaultValue = "0")
     val removed: Boolean = false,
 )
-

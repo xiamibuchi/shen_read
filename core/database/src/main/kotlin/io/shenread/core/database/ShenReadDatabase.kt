@@ -88,4 +88,3 @@ abstract class ShenReadDatabase : RoomDatabase() {
     abstract fun subscriptionDao(): io.shenread.core.database.dao.SubscriptionDao
     abstract fun contentWorkspaceDao(): io.shenread.core.database.dao.ContentWorkspaceDao
 }
-
